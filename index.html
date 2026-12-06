@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6fa">
+<title>학원 시간표</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 깔끔하고 다정한 업무 도구. 하루에도 몇 번씩 여는 화면
+   IDEA: 색색의 수업 블록이 꽂힌 주간 시간표 보드 (강의마다 고유 색)
+   PICTURE: 첫 화면 전체가 한 주 시간표 표. 행=교시, 열=요일, 맨 아래 조교 행
+   COLOUR and TYPE: 흰 카드 + 연회색 바탕, 주색 블루 #3a5bff. 강의는 파스텔 10색. 초록·빨강·보라는 출석·결석·보강 전용. Pretendard
+   LAYOUT: 머리(제목·동기화) → 탭 → 주 이동 → 보드. 휴대폰은 표를 옆으로 밀어 봄 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f9,#0c0e13);--card:light-dark(#fff,#15181f);--ink:light-dark(#171a21,#eceef3);--mute:light-dark(#6b7280,#959cab);--line:light-dark(#e8eaf0,#252934);--soft:light-dark(#eef0f5,#1c2029);
+--pri:light-dark(#3a5bff,#8da1ff);--on-pri:light-dark(#fff,#0c0e13);--pri-soft:light-dark(#edf1ff,#1c2349);
+--ok:light-dark(#138a42,#5bd68c);--ok-bg:light-dark(#e3f7ea,#10301d);--no:light-dark(#d92d2d,#ff7a7a);--no-bg:light-dark(#feeaea,#3a1517);--mk:light-dark(#7c3aed,#c09bff);--mk-bg:light-dark(#f3ecff,#2a1d47);--test:light-dark(#e8590c,#ffa066);
+--sh:0 1px 2px rgba(16,24,40,.04),0 6px 24px rgba(16,24,40,.06);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2.5px solid var(--pri);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px)}
+.hd{display:flex;align-items:center;gap:14px;padding:20px 0 14px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#5b7bff,#3a5bff 55%,#2a3fd0);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;box-shadow:0 6px 16px rgba(58,91,255,.3)}
+.hd h1{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.hd p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.hd .grow{flex:1}
+.syncb{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 18px 0 14px;min-height:44px;font-weight:700;box-shadow:var(--sh);position:relative}
+.syncb svg{width:18px;height:18px;color:var(--pri)}
+.syncb.dirty::after{content:"";position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--test)}
+.syncb.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.sst{font-size:13px;color:var(--mute);white-space:nowrap}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:2px;overflow-x:auto;max-width:100%}
+.seg a{padding:9px 18px;border-radius:11px;text-decoration:none;color:var(--mute);font-weight:600;white-space:nowrap;font-size:15px}
+.seg a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.wk{display:flex;align-items:center;gap:6px;margin-left:auto}
+.wk b{font-size:16px;margin:0 6px;white-space:nowrap}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px}
+.tbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px}
+main{padding-bottom:60px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.board{overflow-x:auto;padding:6px}
+.tt{display:grid;grid-template-columns:76px repeat(var(--n),minmax(138px,1fr))}
+.dh{text-align:center;padding:10px 4px 8px}
+.dh small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.dh b{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:11px;font-size:18px;padding:0 6px}
+.dh.today b{background:var(--pri);color:var(--on-pri)}
+.dh.today small{color:var(--pri)}
+.tm{position:sticky;left:0;z-index:1;background:var(--card);padding:12px 8px 0 8px;border-top:1px solid var(--line)}
+.tm b{display:block;font-size:15px}
+.tm small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.cell{padding:5px;border-top:1px solid var(--line);min-height:150px;display:flex}
+.blk{flex:1;border:0;border-radius:14px;padding:11px 11px 10px;text-align:left;display:flex;flex-direction:column;gap:7px;background:var(--cb);color:var(--ci);transition:transform .12s,box-shadow .12s}
+.blk:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,24,40,.08)}
+.blk.empty{background:transparent;border:1.5px dashed var(--line);color:var(--mute);justify-content:center;align-items:center;text-align:center}
+.blk.empty:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-soft)}
+.blk.empty .chs{justify-content:center}
+.ln{display:flex;align-items:flex-start;gap:6px;font-weight:700;font-size:14.5px;line-height:1.3;letter-spacing:-.01em}
+.ln span{flex:1}
+.ln .tb{flex:none}
+.tb{font-size:11px;font-weight:800;color:#fff;background:var(--test);border-radius:6px;padding:2px 6px;line-height:1.3}
+.cnt{font-size:12px;opacity:.75;font-weight:600}
+.chs{display:flex;flex-wrap:wrap;gap:4px}
+.ch{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.28));color:var(--ink);white-space:nowrap}
+.ch.ok{color:var(--ok)}.ch.ok::before,.ch.no::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ch.no{color:var(--no);text-decoration:line-through}
+.ch.mk{color:var(--mk);background:var(--mk-bg)}
+.ch.mk b{font-size:11px;background:var(--mk);color:var(--on-pri);border-radius:5px;padding:0 4px}
+.hw{font-size:12.5px;line-height:1.35;opacity:.85;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:6px}
+.as{border:0;background:var(--soft);border-radius:12px;width:100%;text-align:left;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;min-height:56px}
+.as span b{font-weight:700}.as span small{color:var(--mute);margin-left:4px}
+.as em{color:var(--mute);font-style:normal;margin:auto}
+.cell.ac{min-height:0}
+.tm.ac{padding-top:14px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 4px 4px;font-size:13px;color:var(--mute)}
+.legend .ch{background:var(--soft)}
+.c0{--cb:light-dark(#e6edff,#1b2550);--ci:light-dark(#2343b5,#a9bbff)}
+.c1{--cb:light-dark(#dcf5ec,#0f3328);--ci:light-dark(#0f6b4a,#7fe0bb)}
+.c2{--cb:light-dark(#fff0d6,#3a2a0c);--ci:light-dark(#8f5300,#ffc978)}
+.c3{--cb:light-dark(#fde5ee,#3d1524);--ci:light-dark(#a8244c,#ff9fbe)}
+.c4{--cb:light-dark(#daf2f5,#0d3036);--ci:light-dark(#0b6672,#80dbe6)}
+.c5{--cb:light-dark(#eff4d6,#2a300c);--ci:light-dark(#566408,#d3e584)}
+.c6{--cb:light-dark(#ffe5da,#3d1d10);--ci:light-dark(#ab3f17,#ffab88)}
+.c7{--cb:light-dark(#e5ebf2,#1d2530);--ci:light-dark(#34495e,#b5c6d8)}
+.c8{--cb:light-dark(#f3ebdd,#2f2617);--ci:light-dark(#6b5330,#e3c99d)}
+.c9{--cb:light-dark(#fff4bf,#363008);--ci:light-dark(#735c00,#f5dc6b)}
+.cx{--cb:var(--soft);--ci:var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ci);flex:none}
+#pop{position:absolute;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px rgba(16,24,40,.18);padding:10px;max-height:72vh;overflow:auto}
+#pop[hidden]{display:none}
+.ph{font-size:13px;color:var(--mute);font-weight:700;padding:4px 6px 8px}
+.lo{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:10px;padding:9px 10px;text-align:left;font-size:15px;min-height:42px}
+.lo:hover{background:var(--soft)}
+.lo.on{background:var(--cb);color:var(--ci);font-weight:700}
+.lo.on::after{content:"✓";margin-left:auto}
+.lo.clear{color:var(--no);margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.psec{border-top:1px solid var(--line);margin-top:8px;padding:10px 6px 2px}
+.psec summary{font-weight:700;font-size:14px;cursor:pointer;padding:4px 0}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
+textarea{resize:vertical}
+.f{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
+.f input,.f select{margin-top:5px;font-weight:400}
+.tg{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:42px;cursor:pointer}
+.tg input{width:20px;height:20px;min-height:0;accent-color:var(--test)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:38px;background:var(--card)}
+.pk input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.pk.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:700}
+.at{display:grid;grid-template-columns:118px repeat(var(--n),minmax(132px,1fr))}
+.at .dh{border-bottom:1px solid var(--line)}
+.sn{position:sticky;left:0;z-index:1;background:var(--card);display:flex;align-items:center;gap:8px;padding:8px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+.av{width:30px;height:30px;border-radius:10px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.ac2{padding:6px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px;justify-content:center;min-height:64px}
+.ap{display:flex;align-items:center;gap:6px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 9px;font-size:13px;text-align:left;min-height:38px;line-height:1.25}
+.ap i{font-style:normal;font-weight:800;font-size:12px;margin-left:auto;white-space:nowrap}
+.ap .sw{width:8px;height:8px;border-radius:50%;background:var(--ci);flex:none}
+.ap.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok);font-weight:700}
+.ap.no{background:var(--no-bg);border-color:transparent;color:var(--no);font-weight:700}
+.ap.mk{background:var(--mk-bg);border-color:transparent;color:var(--mk);font-weight:700}
+.mkb{border:0;background:none;color:var(--mk);font-size:12.5px;font-weight:700;text-align:left;padding:2px 4px;min-height:28px}
+.plus{border:1px dashed transparent;background:none;color:light-dark(#c5c9d3,#3a3f4b);border-radius:10px;min-height:34px;font-size:18px}
+.plus:hover,.plus:focus-visible{border-color:var(--line);color:var(--mute)}
+.panel{padding:20px;margin-bottom:14px}
+.panel h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.hint{color:var(--mute);font-size:14px;margin:2px 0 14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px;min-height:44px;font-weight:600}
+.pri{border:0;background:var(--pri);color:var(--on-pri);border-radius:12px;padding:0 18px;min-height:44px;font-weight:700}
+.ghost{border:0;background:none;border-radius:12px;padding:0 14px;min-height:44px;font-weight:600;color:var(--mute)}
+.danger{color:var(--no)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+.srow{display:grid;grid-template-columns:38px minmax(90px,150px) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.srow .av{width:38px;height:38px;border-radius:12px;font-size:15px}
+.nmi{border:0;background:transparent;font-weight:700;font-size:16px;padding:6px 4px;min-height:40px}
+.nmi:hover,.nmi:focus{background:var(--soft)}
+.fld{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 36px 7px 10px;min-height:44px;text-align:left;position:relative;width:100%}
+.fld::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.fld[aria-expanded=true]{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+.fld[aria-expanded=true]::after{transform:translateY(-30%) rotate(-135deg)}
+.fld em{color:var(--mute);font-style:normal;font-size:14px}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--cb);color:var(--ci);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag small{opacity:.7;font-weight:700}
+.opts{grid-column:2/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;background:var(--soft);border-radius:14px;padding:12px}
+.og b{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.oo{display:flex;align-items:center;gap:8px;width:100%;border:1px solid transparent;background:var(--card);border-radius:10px;padding:7px 10px;margin-bottom:5px;text-align:left;font-size:13.5px;min-height:40px}
+.oo .bx{width:18px;height:18px;border-radius:6px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:var(--on-pri)}
+.oo.on{border-color:var(--ci);background:var(--cb);color:var(--ci);font-weight:700}
+.oo.on .bx{background:var(--ci);border-color:var(--ci)}
+.oo:disabled{opacity:.45;cursor:default}
+.oo small{color:var(--mute);font-weight:500}
+.lrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.lrow input{flex:1}
+.sq{border:1px solid var(--line);background:var(--card);border-radius:10px;width:40px;height:42px;flex:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.mlist .lrow{padding:8px 0;border-top:1px solid var(--line);margin:0}
+#modal{position:fixed;inset:0;background:rgba(12,14,20,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:12px}
+#modal[hidden]{display:none}
+.box{background:var(--card);border-radius:22px;padding:22px;width:min(460px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.box h2{margin:0 0 6px;font-size:20px}
+.mbtn{display:flex;gap:8px;align-items:center;margin-top:16px}.mbtn span{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:#171a21;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;max-width:90vw;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.hd h1{font-size:19px}.hd p,.sst{display:none}.wk{margin-left:0;width:100%;justify-content:space-between}.cols{grid-template-columns:minmax(0,1fr)}
+ .srow{grid-template-columns:38px minmax(0,1fr) 40px}.srow .fld{grid-column:1/-1}.opts{grid-column:1/-1}
+ .tt{grid-template-columns:58px repeat(var(--n),minmax(124px,1fr))}.at{grid-template-columns:84px repeat(var(--n),minmax(118px,1fr))}.sn .av{display:none}
+ #modal{align-items:flex-end;padding:0}.box{border-radius:22px 22px 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+<header class="hd"><div class="logo" id="logo">학</div><div class="grow"><h1 id="ttl">학원 시간표</h1><p id="sub"></p></div>
+ <span class="sst" id="sst"></span>
+ <button class="syncb" id="syncb" data-act="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>동기화</button></header>
+<div class="bar"><nav class="seg" id="nav"><a href="#timetable">시간표</a><a href="#attendance">출결</a><a href="#students">학생 리스트</a><a href="#setup">설정</a></nav><div class="wk" id="wkbar"></div></div>
+<main id="main"></main>
+</div>
+<div id="pop" hidden></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const KEY='hakwon-data-v1',MKEY='hakwon-meta-v1';
+const DAYS=['월','화','수','목','금','토','일'];
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addD(x,-((x.getDay()+6)%7))};
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+const dow=d=>(d.getDay()+6)%7;
+const $=s=>document.querySelector(s);
+const LECTURES=['공통수학1 기본(정석)','공통수학1 실력','대수 기본','미적분 기본','미적분 실력','도형의 방정식 기출','삼각함수 기출','개별 진도','공통수학2 기본','공통수학2 실력'];
+const SLOTS=['09:00–12:00','13:00–16:00','16:00–19:00'];
+
+function sample(){
+ const st=['김민준','이서연','박지호','최하은','정도윤','강서아','조예준','윤지우','장시우','임하린','한유준','오채원'].map(n=>({id:uid(),name:n}));
+ const tt={},put=(d,s,l,ix)=>tt[d+'|'+s]={lec:LECTURES[l],st:ix.map(i=>st[i].id)};
+ put(0,0,0,[0,1,2]);put(0,1,3,[3,4]);put(0,2,1,[5,6,7]);put(1,1,8,[8,9]);put(1,2,4,[10,11]);put(2,0,0,[0,1,2]);put(2,2,5,[3,4,5]);put(3,1,9,[8,9]);put(3,2,6,[6,7]);put(4,0,7,[10]);put(4,2,1,[5,6,7]);put(5,0,2,[11,0]);
+ return {v:2,title:'학원 시간표',updatedAt:Date.now(),lectures:[...LECTURES],students:st,slots:[...SLOTS],showSun:false,tt,
+  assist:{0:[{name:'김조교',time:'13:00–19:00'}],2:[{name:'이조교',time:'09:00–15:00'}],4:[{name:'김조교',time:'16:00–19:00'}]},hw:{},test:{},att:{},makeups:[]};
+}
+function empty(){return {v:2,title:'학원 시간표',updatedAt:Date.now(),lectures:[...LECTURES],students:[],slots:[...SLOTS],showSun:false,tt:{},assist:{},hw:{},test:{},att:{},makeups:[]}}
+function migrate(x){
+ if(!x.tt){x.tt={};const map={};(x.classes||[]).forEach(c=>{const k=c.day+'|'+c.slot;map[c.id]=c.slot;if(!x.tt[k])x.tt[k]={lec:c.lecture,st:[...c.students]}});
+  const re=o=>{const n={};for(const k in o||{}){const[dt,cid]=k.split('|');if(cid in map)n[dt+'|'+map[cid]]=o[k]}return n};
+  x.hw=re(x.hw);x.test=re(x.test);delete x.classes;x.v=2}
+ for(const k of['assist','hw','test','att'])x[k]=x[k]||{};x.makeups=x.makeups||[];x.slots=x.slots||[...SLOTS];x.lectures=x.lectures||[...LECTURES];x.students=x.students||[];return x;
+}
+
+let D=migrate(LS.get(KEY)||sample());
+let M=Object.assign({sha:null,dirty:false,last:null,gh:{owner:'haegangmath-debug',repo:'academy-data',branch:'main',path:'data.json',token:''}},LS.get(MKEY)||{});
+let wk=monday(new Date()),openStu=null,stuQ='';
+const days=()=>D.showSun?[0,1,2,3,4,5,6]:[0,1,2,3,4,5];
+const stuName=id=>(D.students.find(s=>s.id===id)||{name:'(삭제된 학생)'}).name;
+const lc=l=>{const i=D.lectures.indexOf(l);return i<0?'cx':'c'+(i%10)};
+const slotStart=s=>(D.slots[s]||'').split(/[–~-]/)[0].trim();
+const slotEnd=s=>((D.slots[s]||'').split(/[–~-]/)[1]||'').trim();
+const persist=()=>{LS.set(KEY,D);LS.set(MKEY,M)};
+function save(){D.updatedAt=Date.now();M.dirty=true;persist();render()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+const ini=n=>{n=(n||'?').trim();return n.length>=3?n.slice(1,2):n.slice(-1)};
+const dayHead=d=>{const dt=addD(wk,d),t=ymd(dt)===ymd(new Date());return `<div class="dh ${t?'today':''}"><small>${DAYS[d]}${t?' · 오늘':''}</small><b>${dt.getDate()}</b></div>`};
+
+/* ---------- 시간표 ---------- */
+function cellHTML(d,s){
+ const key=d+'|'+s,c=D.tt[key],date=ymd(addD(wk,d)),k=date+'|'+s;
+ const mkc=D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<span class="ch mk">${esc(stuName(m.sid))}<b>보강</b></span>`).join('');
+ if(!c)return `<div class="cell"><button class="blk empty" data-act="cell" data-d="${d}" data-s="${s}"><span>+ 수업 선택</span>${mkc?`<span class="chs">${mkc}</span>`:''}</button></div>`;
+ const chips=c.st.map(id=>{const a=D.att[k+'|'+id];return `<span class="ch ${a==='P'?'ok':a==='A'?'no':''}">${esc(stuName(id))}</span>`}).join('');
+ return `<div class="cell"><button class="blk ${lc(c.lec)}" data-act="cell" data-d="${d}" data-s="${s}"><span class="ln"><span>${esc(c.lec)}</span>${D.test[k]?'<span class="tb">테스트</span>':''}</span><span class="cnt">${c.st.length}명</span>${chips||mkc?`<span class="chs">${chips}${mkc}</span>`:''}${D.hw[k]?`<span class="hw">과제 · ${esc(D.hw[k])}</span>`:''}</button></div>`;
+}
+function rTT(){
+ const ds=days();
+ let h=`<div class="card board"><div class="tt" style="--n:${ds.length}"><div class="tm" style="border:0"></div>${ds.map(dayHead).join('')}`;
+ D.slots.forEach((sl,s)=>{h+=`<div class="tm"><b>${esc(slotStart(s))}</b><small>~ ${esc(slotEnd(s))}</small><small>${s+1}교시</small></div>`+ds.map(d=>cellHTML(d,s)).join('')});
+ h+=`<div class="tm ac"><b>조교</b><small>근무</small></div>`+ds.map(d=>{const a=(D.assist[d]||[]).filter(x=>x.name||x.time);return `<div class="cell ac"><button class="as" data-act="asst" data-d="${d}">${a.length?a.map(x=>`<span><b>${esc(x.name||'이름 없음')}</b><small>${esc(x.time)}</small></span>`).join(''):'<em>+ 조교</em>'}</button></div>`}).join('');
+ return h+`</div><div class="legend"><span class="ch">출결 전</span><span class="ch ok">출석</span><span class="ch no">결석</span><span class="ch mk">이름<b>보강</b></span><span class="tb">테스트</span><span>· 칸을 누르면 강의를 고를 수 있어요</span></div></div>`;
+}
+function cellPop(el,d,s){
+ const key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
+ const draw=()=>{const c=D.tt[key];
+  pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(D.slots[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}
+  ${c?`<div class="psec"><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label></div>
+  <details class="psec" ${c.st.length?'':'open'}><summary>수강생 ${c.st.length}명</summary><div class="pick">${D.students.map(x=>`<label class="pk ${c.st.includes(x.id)?'on':''}"><input type="checkbox" value="${x.id}" ${c.st.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')||'<span class="hint">학생 리스트에서 학생을 먼저 추가하세요.</span>'}</div></details>`:''}`;
+  pop.querySelectorAll('.lo').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
+   if(i===-2)return;
+   if(i===-1){const go=()=>{delete D.tt[key];closePop();save()};c.st.length?ask(`${DAYS[d]}요일 ${s+1}교시 수업을 비울까요? 수강생 ${c.st.length}명 배정도 함께 빠져요.`,go,'비우기'):go();return}
+   if(c){c.lec=D.lectures[i];save();closePop()}else{D.tt[key]={lec:D.lectures[i],st:[]};save();draw();toast('수업을 정했어요. 아래에서 수강생을 고를 수 있어요')}});
+  const hw=pop.querySelector('#pHw');if(hw){hw.onchange=()=>{const v=hw.value.trim();if(v)D.hw[k]=v;else delete D.hw[k];save()};
+   pop.querySelector('#pT').onchange=e=>{if(e.target.checked)D.test[k]=true;else delete D.test[k];save()};
+   pop.querySelector('.pick').onchange=e=>{const i=e.target,cc=D.tt[key];if(i.checked)cc.st.push(i.value);else cc.st=cc.st.filter(x=>x!==i.value);i.parentNode.classList.toggle('on',i.checked);pop.querySelector('details summary').textContent='수강생 '+cc.st.length+'명';save()}}
+ };
+ openPop(el,draw);
+}
+function asstPop(el,d){
+ const draw=()=>{const a=D.assist[d]=D.assist[d]||[];
+  pop.innerHTML=`<div class="ph">${DAYS[d]}요일 조교 근무</div>${a.map((x,i)=>`<div class="lrow"><input value="${esc(x.name)}" placeholder="이름" data-i="${i}" data-f="name" style="flex:1"><input value="${esc(x.time)}" placeholder="13:00–19:00" data-i="${i}" data-f="time" style="flex:1.3"><button class="sq danger" data-del="${i}" aria-label="삭제">×</button></div>`).join('')}<button class="btn" id="aAdd" style="width:100%">+ 조교 추가</button>`;
+  pop.querySelectorAll('input').forEach(n=>n.onchange=()=>{a[+n.dataset.i][n.dataset.f]=n.value.trim();save()});
+  pop.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.splice(+b.dataset.del,1);save();draw()});
+  pop.querySelector('#aAdd').onclick=()=>{a.push({name:'',time:''});draw();const ins=pop.querySelectorAll('input[data-f=name]');ins[ins.length-1].focus()};
+ };
+ openPop(el,draw);if(!(D.assist[d]||[]).length)pop.querySelector('#aAdd').click();
+}
+
+/* ---------- 출결 ---------- */
+function rAtt(){
+ const ds=days();
+ const rows=D.students.map(st=>{
+  const cells=ds.map(d=>{const date=ymd(addD(wk,d));let h='';
+   D.slots.forEach((sl,s)=>{const c=D.tt[d+'|'+s];if(!c||!c.st.includes(st.id))return;
+    const k=date+'|'+s+'|'+st.id,a=D.att[k],mk=D.makeups.find(m=>m.from===k);
+    h+=`<button class="ap ${a==='P'?'ok':a==='A'?'no':lc(c.lec)}" data-act="mark" data-k="${k}" title="${esc(c.lec)}">${a?'':'<span class="sw"></span>'}${s+1}교시 ${esc(c.lec.length>7?c.lec.slice(0,7)+'…':c.lec)}<i>${a==='P'?'출석':a==='A'?'결석':''}</i></button>`;
+    if(a==='A')h+=mk?`<button class="mkb" data-act="mkdel" data-id="${mk.id}" title="눌러서 보강 취소">→ ${DAYS[dow(pd(mk.date))]} ${md(pd(mk.date))} ${mk.slot+1}교시 보강</button>`:`<button class="mkb" data-act="mkup" data-sid="${st.id}" data-k="${k}">+ 보강 잡기</button>`;
+   });
+   D.makeups.filter(m=>m.sid===st.id&&m.date===date).forEach(m=>{const a=D.att['mk|'+m.id];h+=`<button class="ap ${a==='P'?'ok':a==='A'?'no':'mk'}" data-act="mark" data-k="mk|${m.id}">${m.slot+1}교시 보강<i>${a==='P'?'출석':a==='A'?'결석':''}</i></button>`});
+   return `<div class="ac2">${h}<button class="plus" data-act="addcls" data-sid="${st.id}" data-date="${date}" aria-label="${esc(st.name)} ${DAYS[d]}요일 수업 추가" title="이 날 수업(보강) 추가">+</button></div>`});
+  return `<div class="sn"><span class="av">${esc(ini(st.name))}</span>${esc(st.name)}</div>${cells.join('')}`;
+ });
+ const up=D.makeups.filter(m=>m.date>=ymd(new Date())).sort((a,b)=>a.date.localeCompare(b.date)||a.slot-b.slot);
+ return `<div class="card board"><div class="at" style="--n:${ds.length}"><div class="dh" style="text-align:left;padding-left:10px"><small>학생</small><b style="font-size:15px;padding:0">${D.students.length}명</b></div>${ds.map(dayHead).join('')}${rows.join('')}</div>${D.students.length?'':'<p class="hint" style="padding:20px">학생 리스트에서 학생을 추가하세요.</p>'}
+ <div class="legend"><span>칸을 누를 때마다</span><span class="ch">출결 전</span>→<span class="ch ok">출석</span>→<span class="ch no">결석</span><span>· 결석이면 '보강 잡기', 빈 곳의 + 로 수업을 더할 수 있어요</span></div></div>
+ <div class="card panel" style="margin-top:14px"><h2>예정된 보강·추가 수업</h2><p class="hint">시간표에 보라색 '보강'으로 표시돼요.</p><div class="mlist">${up.length?up.map(m=>`<div class="lrow"><span class="av" style="background:var(--mk-bg);color:var(--mk)">${esc(ini(stuName(m.sid)))}</span><span style="flex:1"><b>${esc(stuName(m.sid))}</b> · ${DAYS[dow(pd(m.date))]}요일 ${md(pd(m.date))} ${m.slot+1}교시 ${esc(D.slots[m.slot]||'')}<br><small class="hint">${m.from?md(pd(m.from.split('|')[0]))+' 결석 보강':'추가 수업'}</small></span><button class="ghost danger" data-act="mkdel" data-id="${m.id}">취소</button></div>`).join(''):'<span class="hint">예정된 보강이 없어요.</span>'}</div></div>`;
+}
+function mkDlg(sid,from,preset){
+ const base=pd(from?from.split('|')[0]:preset),f=from&&from.split('|');
+ const defD=from?((dow(base)+1)%days().length):dow(base),defW=from&&dow(base)+1>=days().length?1:0;
+ modal(`<h2><span style="color:var(--mk)">${esc(stuName(sid))}</span> ${from?'보강 잡기':'수업 추가'}</h2><p class="hint">${from?`${md(base)} (${DAYS[dow(base)]}) ${+f[1]+1}교시 결석분`:'정규 수업 외에 이 학생을 다른 시간에 넣어요. 시간표에 보라색으로 표시돼요.'}</p>
+ <div class="grid2"><label class="f">주<select id="kW"><option value="0" ${defW===0?'selected':''}>${from?'결석한 주':'이번 주'}</option><option value="1" ${defW===1?'selected':''}>다음 주</option><option value="2">2주 뒤</option></select></label>
+ <label class="f">요일<select id="kD">${days().map(d=>`<option value="${d}" ${d===defD?'selected':''}>${DAYS[d]}요일</option>`).join('')}</select></label></div>
+ <label class="f">시간대<select id="kS">${D.slots.map((s,i)=>`<option value="${i}">${i+1}교시 · ${esc(s)}</option>`).join('')}</select></label>
+ <p id="kOut" style="font-weight:700;color:var(--mk);margin:4px 0 0"></p><div class="mbtn"><span></span><button class="ghost" data-close>취소</button><button class="pri" id="kOk">등록</button></div>`,b=>{
+  const calc=()=>addD(monday(base),7*+b.querySelector('#kW').value+ +b.querySelector('#kD').value);
+  const out=()=>{const d=calc(),s=+b.querySelector('#kS').value,c=D.tt[dow(d)+'|'+s];b.querySelector('#kOut').textContent='→ '+md(d)+' ('+DAYS[dow(d)]+') '+(s+1)+'교시 · '+(c?c.lec+' 시간':'수업 없는 시간')};
+  b.onchange=out;out();
+  b.querySelector('#kOk').onclick=()=>{const d=calc(),s=+b.querySelector('#kS').value;D.makeups.push({id:uid(),sid,date:ymd(d),slot:s,from:from||null});closeM();save();toast(stuName(sid)+': '+md(d)+' '+DAYS[dow(d)]+' '+(s+1)+'교시에 보강으로 넣었어요')};
+ });
+}
+
+/* ---------- 학생 리스트 ---------- */
+function rStu(){
+ const list=D.students.filter(s=>!stuQ||s.name.includes(stuQ));
+ const mine=id=>Object.entries(D.tt).filter(([k,c])=>c.st.includes(id)).sort(([a],[b])=>a.localeCompare(b));
+ return `<div class="cols"><div class="card panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div><h2>학생 리스트</h2><p class="hint" style="margin:0">전체 ${D.students.length}명 · 이름 옆 칸을 누르면 들을 수업을 고를 수 있어요</p></div><input type="search" id="stuQ" placeholder="이름 검색" value="${esc(stuQ)}" style="max-width:200px"></div>
+ ${list.map(s=>{const m=mine(s.id),o=openStu===s.id;return `<div class="srow"><span class="av">${esc(ini(s.name))}</span><input class="nmi" value="${esc(s.name)}" data-act="stuname" data-id="${s.id}" aria-label="학생 이름"><button class="fld" data-act="stuopen" data-id="${s.id}" aria-expanded="${o}">${m.length?m.map(([k,c])=>{const[d,sl]=k.split('|');return `<span class="tag ${lc(c.lec)}"><small>${DAYS[d]}${+sl+1}</small>${esc(c.lec)}</span>`}).join(''):'<em>듣는 수업 고르기</em>'}</button><button class="sq danger" data-act="studel" data-id="${s.id}" aria-label="학생 삭제">×</button>${o?optsHTML(s.id):''}</div>`}).join('')||'<p class="hint">학생이 없어요. 학생 추가 칸에서 넣어 주세요.</p>'}</div>
+ <div class="card panel"><h2>학생 추가</h2><p class="hint">여러 명은 쉼표나 줄바꿈으로 나눠 한 번에 넣을 수 있어요.</p><textarea id="newStu" rows="4" placeholder="김민준, 이서연"></textarea><button class="pri" data-act="stuadd" style="margin-top:10px;width:100%">추가</button></div></div>`;
+}
+function optsHTML(id){
+ return `<div class="opts">${days().map(d=>`<div class="og"><b>${DAYS[d]}요일</b>${D.slots.map((sl,s)=>{const c=D.tt[d+'|'+s],on=c&&c.st.includes(id);return `<button class="oo ${c?lc(c.lec):''} ${on?'on':''}" data-act="enroll" data-id="${id}" data-k="${d}|${s}" ${c?'':'disabled'}><span class="bx">${on?'✓':''}</span><span>${s+1}교시 ${c?esc(c.lec):'<small>수업 없음</small>'}</span></button>`}).join('')}</div>`).join('')}</div>`;
+}
+
+/* ---------- 설정 ---------- */
+function rSet(){
+ const g=M.gh;
+ return `<div class="cols"><div><div class="card panel"><h2>강의 목록</h2><p class="hint">시간표 칸을 누르면 이 목록이 떠요. 이름을 고치면 시간표에도 바로 반영돼요.</p>${D.lectures.map((l,i)=>`<div class="lrow ${lc(l)}"><span class="dot"></span><input value="${esc(l)}" data-act="lec" data-i="${i}" aria-label="강의 이름"><button class="sq" data-act="lecup" data-i="${i}" aria-label="위로">↑</button><button class="sq" data-act="lecdn" data-i="${i}" aria-label="아래로">↓</button><button class="sq danger" data-act="lecdel" data-i="${i}" aria-label="강의 삭제">×</button></div>`).join('')}<div class="lrow" style="margin-top:12px"><input id="newLec" placeholder="새 강의 이름"><button class="pri" data-act="lecadd">추가</button></div></div>
+ <div class="card panel"><h2>학원과 시간대</h2><p class="hint">시간을 바꾸면 시간표 왼쪽 칸에 바로 반영돼요.</p><label class="f">학원 이름 (화면 제목)<input value="${esc(D.title)}" data-act="title"></label>${D.slots.map((s,i)=>`<label class="f">${i+1}교시<input value="${esc(s)}" data-act="slot" data-i="${i}"></label>`).join('')}<label class="tg"><input type="checkbox" data-act="sun" ${D.showSun?'checked':''} style="accent-color:var(--pri)">일요일도 표시</label></div></div>
+ <div><div class="card panel"><h2>GitHub 동기화</h2><p class="hint">휴대폰과 컴퓨터에 같은 저장소 정보를 넣고 '동기화'를 누르면 GitHub의 데이터 파일 하나로 내용을 맞춰요. 토큰은 이 기기에만 저장돼요.</p>
+ <div class="grid2"><label class="f">GitHub 아이디<input value="${esc(g.owner)}" data-act="gh" data-f="owner" autocapitalize="off"></label><label class="f">저장소 이름<input value="${esc(g.repo)}" data-act="gh" data-f="repo" autocapitalize="off"></label><label class="f">브랜치<input value="${esc(g.branch)}" data-act="gh" data-f="branch" autocapitalize="off"></label><label class="f">데이터 파일<input value="${esc(g.path)}" data-act="gh" data-f="path" autocapitalize="off"></label></div>
+ <label class="f">개인 접근 토큰<input type="password" value="${esc(g.token)}" data-act="gh" data-f="token" autocomplete="off"></label>
+ <p class="hint">마지막 동기화: ${M.last?new Date(M.last).toLocaleString('ko-KR'):'없음'}${M.dirty?' · 아직 올리지 않은 변경 있음':''}</p><button class="pri" data-act="sync" style="width:100%">지금 동기화</button></div>
+ <div class="card panel"><h2>백업</h2><p class="hint">전체 데이터를 복사해 두거나, 복사해 둔 내용을 붙여넣어 되돌릴 수 있어요.</p><div class="row"><button class="btn" data-act="copy">데이터 복사</button><button class="btn" data-act="imp">붙여넣은 데이터 불러오기</button></div><textarea id="impT" rows="3" placeholder="여기에 백업 데이터 붙여넣기" style="margin-top:10px"></textarea>
+ <button class="ghost danger" data-act="reset" style="margin-top:10px;padding:0">모두 비우기 (예시 데이터 삭제)</button></div></div></div>`;
+}
+
+const TABS={timetable:rTT,attendance:rAtt,students:rStu,setup:rSet};
+function tab(){const t=location.hash.slice(1);return TABS[t]?t:'timetable'}
+function render(){
+ const t=tab(),n=days().length;$('#main').innerHTML=TABS[t]();
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));
+ $('#ttl').textContent=D.title||'학원 시간표';$('#logo').textContent=(D.title||'학').trim()[0];
+ $('#sub').textContent=wk.getFullYear()+'년 '+md(wk)+' – '+md(addD(wk,n-1))+' 주간';
+ $('#wkbar').innerHTML=(t==='timetable'||t==='attendance')?`<button class="ib" data-act="wk" data-n="-1" aria-label="지난 주">‹</button><b>${md(wk)} – ${md(addD(wk,n-1))}</b><button class="ib" data-act="wk" data-n="1" aria-label="다음 주">›</button>${ymd(wk)!==ymd(monday(new Date()))?'<button class="tbtn" data-act="wk" data-n="0">이번 주</button>':''}`:'';
+ $('#syncb').classList.toggle('dirty',!!M.dirty);
+ $('#sst').textContent=M.last?'마지막 동기화 '+new Date(M.last).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';
+ const q=$('#stuQ');if(q)q.oninput=()=>{stuQ=q.value;const p=q.selectionStart;render();const n2=$('#stuQ');n2.focus();n2.setSelectionRange(p,p)};
+}
+
+const pop=$('#pop');let popAnchor=null;
+function openPop(el,draw){popAnchor=el;pop.hidden=false;draw();
+ const r=el.getBoundingClientRect(),w=Math.min(320,innerWidth-16);pop.style.width=w+'px';
+ const x=Math.min(Math.max(8,r.left),innerWidth-w-8);let y=r.bottom+6;const h=pop.offsetHeight;
+ if(y+h>innerHeight-8)y=Math.max(8,Math.min(r.top-h-6,innerHeight-h-8));
+ pop.style.left=(x+scrollX)+'px';pop.style.top=(y+scrollY)+'px';}
+function closePop(){pop.hidden=true;popAnchor=null}
+function modal(html,bind){closePop();const m=$('#modal'),b=m.querySelector('.box');b.innerHTML=html;m.hidden=false;bind&&bind(b)}
+function closeM(){$('#modal').hidden=true}
+function ask(msg,ok,label){modal(`<h2>확인</h2><p>${esc(msg)}</p><div class="mbtn"><span></span><button class="ghost" data-close>취소</button><button class="pri" id="aOk">${esc(label||'확인')}</button></div>`,b=>b.querySelector('#aOk').onclick=()=>{closeM();ok()})}
+
+/* ---------- GitHub 동기화 ---------- */
+function b64enc(s){const u=new TextEncoder().encode(s);let r='';for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)}
+function b64dec(s){const b=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}
+let busy=false;
+const setBusy=v=>{busy=v;$('#syncb').classList.toggle('spin',v)};
+async function sync(force){
+ const g=M.gh;
+ if(!g.owner||!g.repo||!g.token){toast('설정 탭에서 GitHub 정보를 먼저 넣어 주세요');location.hash='setup';return}
+ if(busy)return;setBusy(true);
+ const url='https://api.github.com/repos/'+encodeURIComponent(g.owner.trim())+'/'+encodeURIComponent(g.repo.trim())+'/contents/'+(g.path||'data.json').trim().split('/').map(encodeURIComponent).join('/');
+ const H={Authorization:'Bearer '+g.token.trim(),Accept:'application/vnd.github+json'};
+ const why=async r=>{let m='';try{m=(await r.json()).message}catch(e){}return ({401:'토큰이 올바르지 않아요',403:'토큰 권한이 부족해요',404:'저장소를 찾지 못했어요',409:'다른 기기에서 방금 바꿨어요. 다시 동기화해 주세요',422:'다른 기기에서 방금 바꿨어요. 다시 동기화해 주세요'}[r.status]||'오류 '+r.status)+(m?' ('+m+')':'')};
+ const push=async sha=>{
+  const r=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'시간표 업데이트 '+new Date().toLocaleString('ko-KR'),content:b64enc(JSON.stringify(D,null,1)),branch:g.branch||'main',...(sha?{sha}:{})})});
+  if(!r.ok)throw new Error(await why(r));const j=await r.json();M.sha=j.content.sha;M.dirty=false;M.last=Date.now();persist();render();toast('GitHub에 올렸어요')};
+ const pull=(data,sha)=>{D=migrate(data);M.sha=sha;M.dirty=false;M.last=Date.now();persist();render();toast('GitHub에서 최신 내용을 받아왔어요')};
+ try{
+  const r=await fetch(url+'?ref='+encodeURIComponent(g.branch||'main')+'&_='+Date.now(),{headers:H,cache:'no-store'});
+  let remote=null,sha=null;
+  if(r.status===200){const j=await r.json();sha=j.sha;remote=JSON.parse(b64dec(j.content))}
+  else if(r.status!==404)throw new Error(await why(r));
+  if(force==='push')await push(sha);
+  else if(force==='pull'&&remote)pull(remote,sha);
+  else if(!remote)await push(null);
+  else if(sha===M.sha){if(M.dirty)await push(sha);else{M.last=Date.now();persist();render();toast('이미 최신 상태예요')}}
+  else if(!M.dirty)pull(remote,sha);
+  else{setBusy(false);modal(`<h2>양쪽 모두 바뀐 내용이 있어요</h2><p>다른 기기에서 GitHub에 새 내용을 올렸고, 이 기기에도 아직 올리지 않은 변경이 있어요. 어느 쪽을 남길까요?</p><p class="hint">GitHub: ${new Date(remote.updatedAt||0).toLocaleString('ko-KR')} 저장<br>이 기기: ${new Date(D.updatedAt).toLocaleString('ko-KR')} 저장</p><div class="mbtn" style="flex-wrap:wrap"><button class="ghost" data-close>취소</button><span></span><button class="btn" id="cPush">이 기기 것으로 덮어쓰기</button><button class="pri" id="cPull">GitHub 것 받기</button></div>`,b=>{b.querySelector('#cPull').onclick=()=>{closeM();sync('pull')};b.querySelector('#cPush').onclick=()=>{closeM();sync('push')}});return}
+ }catch(e){toast(e instanceof TypeError?'연결 실패: 인터넷 연결을 확인해 주세요 (Claude 미리보기 화면에서는 동기화가 막혀 있어요)':'동기화 실패: '+e.message)}
+ setBusy(false);
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.id==='modal'||e.target.closest('[data-close]'))return closeM();
+ if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#modal')){const same=popAnchor&&popAnchor.contains(e.target);closePop();if(same)return}
+ const b=e.target.closest('[data-act]');if(!b||b.matches('input,select,textarea'))return;
+ const a=b.dataset.act,i=+b.dataset.i;
+ if(a==='sync')sync();
+ else if(a==='wk'){const n=+b.dataset.n;wk=n?addD(wk,7*n):monday(new Date());render()}
+ else if(a==='cell')cellPop(b,+b.dataset.d,+b.dataset.s);
+ else if(a==='asst')asstPop(b,+b.dataset.d);
+ else if(a==='mark'){const k=b.dataset.k,cur=D.att[k],nx=cur===undefined?'P':cur==='P'?'A':undefined;if(nx)D.att[k]=nx;else delete D.att[k];
+  if(nx!=='A')D.makeups=D.makeups.filter(x=>x.from!==k);save()}
+ else if(a==='mkup')mkDlg(b.dataset.sid,b.dataset.k);
+ else if(a==='addcls')mkDlg(b.dataset.sid,null,b.dataset.date);
+ else if(a==='mkdel')ask('이 보강을 취소할까요?',()=>{D.makeups=D.makeups.filter(x=>x.id!==b.dataset.id);save()},'보강 취소');
+ else if(a==='stuopen'){openStu=openStu===b.dataset.id?null:b.dataset.id;render()}
+ else if(a==='enroll'){const c=D.tt[b.dataset.k],id=b.dataset.id;if(!c)return;if(c.st.includes(id))c.st=c.st.filter(x=>x!==id);else c.st.push(id);save()}
+ else if(a==='stuadd'){const names=$('#newStu').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;names.forEach(n=>D.students.push({id:uid(),name:n}));D.students.sort((x,y)=>x.name.localeCompare(y.name,'ko'));save();toast(names.length+'명 추가했어요')}
+ else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);Object.values(D.tt).forEach(c=>c.st=c.st.filter(x=>x!==id));D.makeups=D.makeups.filter(m=>m.sid!==id);save()},'삭제')}
+ else if(a==='lecadd'){const v=$('#newLec').value.trim();if(v&&!D.lectures.includes(v)){D.lectures.push(v);save()}}
+ else if(a==='lecup'&&i>0){[D.lectures[i-1],D.lectures[i]]=[D.lectures[i],D.lectures[i-1]];save()}
+ else if(a==='lecdn'&&i<D.lectures.length-1){[D.lectures[i+1],D.lectures[i]]=[D.lectures[i],D.lectures[i+1]];save()}
+ else if(a==='lecdel'){const n=Object.values(D.tt).filter(c=>c.lec===D.lectures[i]).length;ask(`'${D.lectures[i]}'을 목록에서 지울까요?`+(n?` 이 강의로 잡힌 시간 ${n}개는 이름을 그대로 유지해요.`:''),()=>{D.lectures.splice(i,1);save()},'삭제')}
+ else if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(D)).then(()=>toast('데이터를 복사했어요'),()=>{$('#impT').value=JSON.stringify(D);$('#impT').select();toast('아래 칸의 내용을 직접 복사해 주세요')})}
+ else if(a==='imp'){try{const x=JSON.parse($('#impT').value);if(!x.students)throw 0;ask('지금 데이터를 붙여넣은 내용으로 바꿀까요?',()=>{D=migrate(x);save();toast('불러왔어요')})}catch(err){toast('올바른 백업 데이터가 아니에요')}}
+ else if(a==='reset')ask('학생·시간표·출결을 모두 비울까요? 강의 목록은 기본값으로 돌아가요.',()=>{D=empty();save()},'모두 비우기');
+});
+document.addEventListener('change',e=>{
+ const t=e.target,a=t.dataset.act;if(!a)return;const i=+t.dataset.i,v=t.value.trim();
+ if(a==='stuname'){const s=D.students.find(x=>x.id===t.dataset.id);if(s&&v){s.name=v;save()}}
+ else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;Object.values(D.tt).forEach(c=>{if(c.lec===old)c.lec=v});save()}
+ else if(a==='slot'){if(v){D.slots[i]=v;save()}}
+ else if(a==='title'){D.title=v||'학원 시간표';save()}
+ else if(a==='sun'){D.showSun=t.checked;save()}
+ else if(a==='gh'){M.gh[t.dataset.f]=v;if(t.dataset.f!=='token')M.sha=null;persist()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePop()}});
+window.addEventListener('hashchange',()=>{closePop();render()});
+window.addEventListener('resize',()=>{if(!pop.contains(document.activeElement))closePop()});
+render();
+}
+</script>
+</body></html>
