@@ -414,25 +414,27 @@ function rExam(){
  const evs=D.events.filter(e=>(schF?/^(sem|mid|fin)/:/^(mid|fin)/).test(e.kind)&&(!schF||e.sid===schF));
  const s=D.schools.find(x=>x.id===selSch)||D.schools[0],order=['mid1','fin1','mid2','fin2'];
  const ex=D.exams.filter(x=>x.sid===s.id).sort((a,b)=>order.indexOf(a.term)-order.indexOf(b.term)||String(a.grade).localeCompare(String(b.grade)));
- const per=t=>{const e=D.events.filter(v=>v.sid===s.id&&v.kind===t).sort((a,b)=>b.start.localeCompare(a.start))[0];return e?fmtR(e):'기간 미정'};
+ const per=(t,g)=>{let L=D.events.filter(v=>v.sid===s.id&&v.kind===t).sort((a,b)=>b.start.localeCompare(a.start));const d=String(g||'').replace(/\D/g,''),gm=v=>(v.title.match(/\(([\d·,\s]+)학년/)||[])[1];if(d){const m=L.filter(v=>(gm(v)||'').includes(d));L=m.length?m:L.filter(v=>!gm(v)).concat(L)}const e=L[0];return e?fmtR(e):'기간 미정'};
  return `<div class="card panel">${monthBar()}${schChips()}${calHTML(evs,true)}<div class="legend"><span class="kb k-sem"></span>학기<span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span>· ${schF?'':'학기 화살표는 학교를 하나 고르면 보여요 · '}기간은 학사일정 탭에서 고칠 수 있어요</span></div></div>
  <div class="card panel"><h2>학교별 수학 시험범위·교과서</h2><p class="hint">학교를 누르면 그 학교의 시험범위와 교과서가 보여요.</p><div class="schips">${D.schools.map(x=>`<button class="sc ${x.id===s.id?'on':''}" data-act="selsch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:4px 0 0;font-size:20px">${esc(s.name)}</h3><p class="hint" style="margin:2px 0 0">${esc([s.region,s.grades].filter(Boolean).join(' · '))}${s.home?`${s.region||s.grades?' · ':''}<a href="${esc(s.home)}" target="_blank" rel="noopener">학교 홈페이지</a>`:''}</p></div><button class="btn" data-act="exadd" data-id="${s.id}">+ 시험범위 추가</button></div>
  <div class="books"><b>수학 교과서</b><span class="pre">${s.books?esc(s.books):'<span class="hint">아직 없음 · 설정의 학교에서 넣을 수 있어요</span>'}</span></div>
- ${ex.map(x=>`<div class="exc"><div class="row" style="justify-content:space-between"><h4><span class="kb ${kcls(x.term)}"></span> ${KINDS[x.term]}${x.grade?' · '+esc(x.grade):''}</h4><button class="ghost" data-act="exed" data-id="${x.id}">수정</button></div><p class="hint" style="margin:2px 0 8px">${per(x.term)}${x.at?' · '+new Date(x.at).toLocaleDateString('ko-KR')+' 갱신':''}</p><div class="pre">${esc(x.range)||'<span class="hint">범위 미정</span>'}</div>${x.book?`<p class="hint" style="margin:8px 0 0">교과서·부교재: ${esc(x.book)}</p>`:''}</div>`).join('')||'<p class="hint" style="margin-top:12px">아직 등록된 시험범위가 없어요. 학교에서 시험범위 공지가 올라오면 채워 넣어요.</p>'}</div>`;
+ ${ex.map(x=>`<div class="exc"><div class="row" style="justify-content:space-between"><h4><span class="kb ${kcls(x.term)}"></span> ${KINDS[x.term]}${x.grade?' · '+esc(x.grade):''}</h4><button class="ghost" data-act="exed" data-id="${x.id}">수정</button></div><p class="hint" style="margin:2px 0 8px">${per(x.term,x.grade)}${x.auto?' · 학교 가정통신문 기준':x.at?' · '+new Date(x.at).toLocaleDateString('ko-KR')+' 갱신':''}</p><div class="pre">${esc(x.range)||'<span class="hint">범위 미정</span>'}</div>${x.book?`<p class="hint" style="margin:8px 0 0">교과서·부교재: ${esc(x.book)}</p>`:''}</div>`).join('')||`<p class="hint" style="margin-top:12px">${s.examNote?esc(s.examNote)+' ':''}아직 등록된 시험범위가 없어요. 학교에서 시험범위 공지가 올라오면 채워 넣어요.</p>`}</div>`;
 }
 async function loadSch(auto){
  let j;try{j=await (await fetch('school-events.json?_='+Date.now(),{cache:'no-store'})).json()}catch(e){if(!auto)toast('학교 일정 파일을 받지 못했어요. 인터넷 연결을 확인해 주세요');return}
  if(auto&&D.schEvVer&&D.schEvVer===(j.ver||''))return;
- let n=0,c=0;const key=x=>String(x).replace(/\s/g,'');
+ let n=0,m=0,c=0;const key=x=>String(x).replace(/\s/g,'');
  for(const [name,v] of Object.entries(j.schools||{})){
   const sc=D.schools.find(x=>key(x.name)===key(name));if(!sc)continue;c++;
   if(!sc.home&&v.home)sc.home=v.home;
   if(v.books&&(!sc.books||sc.books===sc.booksAuto||(sc.booksAuto===undefined&&sc.books.startsWith('중1 수학1 '))||sc.books===v.books)){sc.books=v.books;sc.booksAuto=v.books}
   D.events=D.events.filter(e=>!(e.sid===sc.id&&e.auto));
   for(const e of v.events||[]){if(D.events.some(x=>x.sid===sc.id&&x.kind===e.kind&&x.start===e.start))continue;D.events.push({id:uid(),sid:sc.id,kind:e.kind,title:e.title,start:e.start,end:e.end||'',src:'학교 학사일정 '+(j.ver||''),auto:1});n++}
+  sc.examNote=v.examNote||'';D.exams=D.exams.filter(x=>!(x.sid===sc.id&&x.auto));
+  for(const x of v.exams||[]){if(D.exams.some(y=>y.sid===sc.id&&y.term===x.term&&y.grade===x.grade))continue;D.exams.push({id:uid(),sid:sc.id,term:x.term,grade:x.grade||'',range:x.range||'',book:x.book||'',at:Date.now(),auto:1});m++}
  }
- D.schEvVer=j.ver||'';if(auto){persist();render();return}save();toast(c?c+'개 학교 일정 '+n+'개를 넣었어요':'목록에 맞는 학교가 없어요')
+ D.schEvVer=j.ver||'';if(auto){persist();render();return}save();toast(c?c+'개 학교 일정 '+n+'개'+(m?', 시험범위 '+m+'개':'')+'를 넣었어요':'목록에 맞는 학교가 없어요')
 }
 function evDlg(id,date){
  const isNew=!id,e=isNew?{id:uid(),sid:schF||(D.schools[0]||{}).id,kind:'etc',title:'',start:date||ymd(new Date()),end:''}:D.events.find(x=>x.id===id);if(!e)return;
@@ -458,7 +460,7 @@ function exDlg(id,sid){
  <label class="f">시험범위<textarea id="xR" rows="5" placeholder="예: 교과서 p.10~78 (다항식 ~ 복소수)\n부교재 쎈 A·B단계">${esc(x.range)}</textarea></label>
  <label class="f">교과서·부교재<input id="xB" value="${esc(x.book||'')}" placeholder="예: 미래엔 공통수학1, 쎈"></label>
  <div class="mbtn">${isNew?'':'<button class="ghost danger" id="xDel">삭제</button>'}<span></span><button class="ghost" data-close>취소</button><button class="pri" id="xOk">저장</button></div>`,b=>{
-  b.querySelector('#xOk').onclick=()=>{Object.assign(x,{sid:b.querySelector('#xS').value,term:b.querySelector('#xT').value,grade:b.querySelector('#xG').value.trim(),range:b.querySelector('#xR').value.trim(),book:b.querySelector('#xB').value.trim(),at:Date.now()});if(isNew)D.exams.push(x);selSch=x.sid;closeM();save()};
+  b.querySelector('#xOk').onclick=()=>{Object.assign(x,{sid:b.querySelector('#xS').value,term:b.querySelector('#xT').value,grade:b.querySelector('#xG').value.trim(),range:b.querySelector('#xR').value.trim(),book:b.querySelector('#xB').value.trim(),at:Date.now(),auto:0});if(isNew)D.exams.push(x);selSch=x.sid;closeM();save()};
   const del=b.querySelector('#xDel');if(del)del.onclick=()=>ask('이 시험범위를 지울까요?',()=>{D.exams=D.exams.filter(v=>v!==x);save()},'삭제');
  });
 }
