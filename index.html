@@ -421,16 +421,17 @@ function rExam(){
  <div class="books"><b>수학 교과서</b><span class="pre">${s.books?esc(s.books):'<span class="hint">아직 없음 · 설정의 학교에서 넣을 수 있어요</span>'}</span></div>
  ${ex.map(x=>`<div class="exc"><div class="row" style="justify-content:space-between"><h4><span class="kb ${kcls(x.term)}"></span> ${KINDS[x.term]}${x.grade?' · '+esc(x.grade):''}</h4><button class="ghost" data-act="exed" data-id="${x.id}">수정</button></div><p class="hint" style="margin:2px 0 8px">${per(x.term)}${x.at?' · '+new Date(x.at).toLocaleDateString('ko-KR')+' 갱신':''}</p><div class="pre">${esc(x.range)||'<span class="hint">범위 미정</span>'}</div>${x.book?`<p class="hint" style="margin:8px 0 0">교과서·부교재: ${esc(x.book)}</p>`:''}</div>`).join('')||'<p class="hint" style="margin-top:12px">아직 등록된 시험범위가 없어요. 학교에서 시험범위 공지가 올라오면 채워 넣어요.</p>'}</div>`;
 }
-async function loadSch(){
- let j;try{j=await (await fetch('school-events.json?_='+Date.now(),{cache:'no-store'})).json()}catch(e){toast('학교 일정 파일을 받지 못했어요. 인터넷 연결을 확인해 주세요');return}
+async function loadSch(auto){
+ let j;try{j=await (await fetch('school-events.json?_='+Date.now(),{cache:'no-store'})).json()}catch(e){if(!auto)toast('학교 일정 파일을 받지 못했어요. 인터넷 연결을 확인해 주세요');return}
  let n=0,c=0;const key=x=>String(x).replace(/\s/g,'');
  for(const [name,v] of Object.entries(j.schools||{})){
   const sc=D.schools.find(x=>key(x.name)===key(name));if(!sc)continue;c++;
   if(!sc.home&&v.home)sc.home=v.home;
+  if(!sc.books&&v.books)sc.books=v.books;
   D.events=D.events.filter(e=>!(e.sid===sc.id&&e.auto));
   for(const e of v.events||[]){if(D.events.some(x=>x.sid===sc.id&&x.kind===e.kind&&x.start===e.start))continue;D.events.push({id:uid(),sid:sc.id,kind:e.kind,title:e.title,start:e.start,end:e.end||'',src:'학교 학사일정 '+(j.ver||''),auto:1});n++}
  }
- D.schEvVer=j.ver||'';save();toast(c?c+'개 학교 일정 '+n+'개를 넣었어요':'목록에 맞는 학교가 없어요')
+ D.schEvVer=j.ver||'';if(auto){persist();render();return}save();toast(c?c+'개 학교 일정 '+n+'개를 넣었어요':'목록에 맞는 학교가 없어요')
 }
 function evDlg(id,date){
  const isNew=!id,e=isNew?{id:uid(),sid:schF||(D.schools[0]||{}).id,kind:'etc',title:'',start:date||ymd(new Date()),end:''}:D.events.find(x=>x.id===id);if(!e)return;
@@ -630,6 +631,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePop()
 window.addEventListener('hashchange',()=>{closePop();render()});
 window.addEventListener('resize',()=>{if(!pop.contains(document.activeElement))closePop()});
 render();
+if(!D.schEvVer&&location.protocol==='https:')loadSch(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
