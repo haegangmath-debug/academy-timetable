@@ -52,7 +52,18 @@ main{padding-bottom:60px}
 .tm{position:sticky;left:0;z-index:1;background:var(--card);padding:12px 8px 0 8px;border-top:1px solid var(--line)}
 .tm b{display:block;font-size:15px}
 .tm small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
-.cell{padding:5px;border-top:1px solid var(--line);min-height:150px;display:flex}
+.cell{padding:5px;border-top:1px solid var(--line);min-height:150px;display:flex;position:relative}
+.blk.hs{padding-bottom:40px}
+.sylb{position:absolute;right:12px;bottom:12px;border:0;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;background:light-dark(rgba(255,255,255,.85),rgba(0,0,0,.3));color:var(--ci);min-height:28px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.sylb.none{opacity:.6;font-weight:600}
+.sylbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;height:42px;padding:0 12px;font-size:14px;font-weight:700;color:var(--ci);flex:none;white-space:nowrap}
+.sylbtn.none{color:var(--mute);font-weight:600}
+.sylv{white-space:pre-wrap;line-height:1.7;font-size:15.5px;background:var(--soft);border-radius:14px;padding:16px;max-height:60vh;overflow:auto;margin:10px 0 0}
+.box.wide{width:min(720px,100%)}
+.pdfv{background:var(--soft);border-radius:14px;padding:8px;max-height:62vh;overflow:auto;margin-top:10px}
+.pdfv canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pdfup{display:inline-flex;align-items:center;cursor:pointer;color:var(--pri)}
+.box textarea{min-height:46vh;font-size:15px;line-height:1.6}
 .blk{flex:1;border:0;border-radius:14px;padding:11px 11px 10px;text-align:left;display:flex;flex-direction:column;gap:7px;background:var(--cb);color:var(--ci);transition:transform .12s,box-shadow .12s}
 .blk:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,24,40,.08)}
 .blk.empty{background:transparent;border:1.5px dashed var(--line);color:var(--mute);justify-content:center;align-items:center;text-align:center}
@@ -161,6 +172,36 @@ textarea{resize:vertical}
 .box{background:var(--card);border-radius:22px;padding:22px;width:min(460px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.25)}
 .box h2{margin:0 0 6px;font-size:20px}
 .mbtn{display:flex;gap:8px;align-items:center;margin-top:16px}.mbtn span{flex:1}
+.mbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.mbar b{font-size:20px;margin:0 6px}
+.schips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sc{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px}
+.sc.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.calh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--soft)}
+.calh b{text-align:center;font-size:13px;padding:8px 0;color:var(--mute)}.calh b:nth-child(6){color:#3b6fd8}.calh b:nth-child(7){color:#e03131}
+.cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px repeat(var(--lanes),26px) minmax(10px,1fr);min-height:96px;border-top:1px solid var(--line)}
+.cd{grid-row:1/-1;border-left:1px solid var(--line);padding:4px 6px;font-size:13px;font-weight:600}
+.cd[data-act]{cursor:pointer}.cd[data-act]:hover{background:var(--soft)}
+.cd:first-child{border-left:0}
+.cd.out{background:light-dark(#fafbfc,#11141a);color:var(--mute)}
+.cd.tod span{background:var(--pri);color:var(--on-pri);border-radius:8px;padding:1px 7px}
+.ev{position:relative;z-index:1;margin:1px 3px;border:0;border-radius:6px;font-size:12px;font-weight:700;text-align:left;padding:0 7px;height:24px;color:#fff;overflow:hidden;min-width:0}
+.ev span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:24px}
+.ev small{opacity:.85;font-weight:600;font-size:11px}
+.k-sem{background:#5b7bff}.k-mid{background:#f08c00}.k-fin{background:#e03131}.k-vac{background:#12b886}.k-etc{background:#868e96}
+.ev.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.ev.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.arw{border-radius:0!important;padding:0 16px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.arw.cl{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:7px}
+.arw.cr{clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);padding-right:7px}.arw.cl.cr{clip-path:none}
+.arw.k-sem{background:light-dark(#c9d3ff,#2b3a80);color:light-dark(#1d2f9e,#e3e8ff)}
+.kb{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;flex:none}
+.legend .kb{margin-left:6px}
+.books{background:var(--soft);border-radius:12px;padding:10px 14px;margin:12px 0 4px;display:flex;gap:12px;flex-wrap:wrap;font-size:15px}
+.exc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}.exc h4{margin:0;font-size:16px}
+.pre{white-space:pre-wrap}
+.schrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.schrow .full{grid-column:1/3}
+@media(max-width:760px){.ev{font-size:11px;padding:0 4px}.ev small{display:none}.cd{padding:3px 4px;font-size:12px}.arw{padding:0 10px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}.arw.cl{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%)}.arw.cr{clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:#171a21;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;max-width:90vw;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.hd h1{font-size:19px}.hd p,.sst{display:none}.wk{margin-left:0;width:100%;justify-content:space-between}.cols{grid-template-columns:minmax(0,1fr)}
@@ -173,7 +214,7 @@ textarea{resize:vertical}
 <header class="hd"><div class="logo" id="logo">학</div><div class="grow"><h1 id="ttl">학원 시간표</h1><p id="sub"></p></div>
  <span class="sst" id="sst"></span>
  <button class="syncb" id="syncb" data-act="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>동기화</button></header>
-<div class="bar"><nav class="seg" id="nav"><a href="#timetable">시간표</a><a href="#attendance">출결</a><a href="#students">학생 리스트</a><a href="#setup">설정</a></nav><div class="wk" id="wkbar"></div></div>
+<div class="bar"><nav class="seg" id="nav"><a href="#timetable">시간표</a><a href="#attendance">출결</a><a href="#students">학생 리스트</a><a href="#exams">내신</a><a href="#calendar">학사일정</a><a href="#setup">설정</a></nav><div class="wk" id="wkbar"></div></div>
 <main id="main"></main>
 </div>
 <div id="pop" hidden></div>
@@ -195,21 +236,22 @@ const md=d=>(d.getMonth()+1)+'/'+d.getDate();
 const dow=d=>(d.getDay()+6)%7;
 const $=s=>document.querySelector(s);
 const LECTURES=['공통수학1 기본(정석)','공통수학1 실력','대수 기본','미적분 기본','미적분 실력','도형의 방정식 기출','삼각함수 기출','개별 진도','공통수학2 기본','공통수학2 실력'];
-const SLOTS=['09:00–12:00','13:00–16:00','16:00–19:00'];
+const DEF_SCHOOLS=['휘문중','대청중','역삼중','개포중','개원중','숙명여중','도곡중','진선여중','대명중','봉은중','서일중','원촌중','잠신중','신천중','정신여중','압구정중','언주중','대현초','북성초','대곡초','대치초'];
+const SLOTS=['09:00–12:00','13:00–16:00','16:00–19:00','19:00–22:00'];
 
 function sample(){
  const st=['김민준','이서연','박지호','최하은','정도윤','강서아','조예준','윤지우','장시우','임하린','한유준','오채원'].map(n=>({id:uid(),name:n}));
  const tt={},put=(d,s,l,ix)=>tt[d+'|'+s]={lec:LECTURES[l],st:ix.map(i=>st[i].id)};
  put(0,0,0,[0,1,2]);put(0,1,3,[3,4]);put(0,2,1,[5,6,7]);put(1,1,8,[8,9]);put(1,2,4,[10,11]);put(2,0,0,[0,1,2]);put(2,2,5,[3,4,5]);put(3,1,9,[8,9]);put(3,2,6,[6,7]);put(4,0,7,[10]);put(4,2,1,[5,6,7]);put(5,0,2,[11,0]);
- return {v:2,title:'학원 시간표',updatedAt:Date.now(),lectures:[...LECTURES],students:st,slots:[...SLOTS],showSun:false,tt,
-  assist:{0:[{name:'김조교',time:'13:00–19:00'}],2:[{name:'이조교',time:'09:00–15:00'}],4:[{name:'김조교',time:'16:00–19:00'}]},hw:{},test:{},att:{},makeups:[]};
+ return {v:3,title:'학원 시간표',updatedAt:Date.now(),lectures:[...LECTURES],students:st,slots:[...SLOTS],showSun:false,tt,
+  assist:{0:[{name:'김조교',time:'13:00–19:00'}],2:[{name:'이조교',time:'09:00–15:00'}],4:[{name:'김조교',time:'16:00–19:00'}]},hw:{},test:{},att:{},makeups:[],syl:{},sylPdf:{}};
 }
-function empty(){return {v:2,title:'학원 시간표',updatedAt:Date.now(),lectures:[...LECTURES],students:[],slots:[...SLOTS],showSun:false,tt:{},assist:{},hw:{},test:{},att:{},makeups:[]}}
+function empty(){return {v:3,title:'학원 시간표',updatedAt:Date.now(),lectures:[...LECTURES],students:[],slots:[...SLOTS],showSun:false,tt:{},assist:{},hw:{},test:{},att:{},makeups:[],syl:{},sylPdf:{}}}
 function migrate(x){
  if(!x.tt){x.tt={};const map={};(x.classes||[]).forEach(c=>{const k=c.day+'|'+c.slot;map[c.id]=c.slot;if(!x.tt[k])x.tt[k]={lec:c.lecture,st:[...c.students]}});
   const re=o=>{const n={};for(const k in o||{}){const[dt,cid]=k.split('|');if(cid in map)n[dt+'|'+map[cid]]=o[k]}return n};
   x.hw=re(x.hw);x.test=re(x.test);delete x.classes;x.v=2}
- for(const k of['assist','hw','test','att'])x[k]=x[k]||{};x.makeups=x.makeups||[];x.slots=x.slots||[...SLOTS];x.lectures=x.lectures||[...LECTURES];x.students=x.students||[];return x;
+ for(const k of['assist','hw','test','att'])x[k]=x[k]||{};x.makeups=x.makeups||[];x.slots=x.slots||[...SLOTS];if(!(x.v>=3)){if(x.slots.length===3)x.slots.push('19:00–22:00');x.v=3}x.lectures=x.lectures||[...LECTURES];x.students=x.students||[];x.syl=x.syl||{};x.sylPdf=x.sylPdf||{};x.schools=x.schools||[];x.events=x.events||[];x.exams=x.exams||[];if(!(x.v>=4)){if(!x.schools.length)x.schools=DEF_SCHOOLS.map(n=>({id:uid(),name:n}));x.v=4}return x;
 }
 
 let D=migrate(LS.get(KEY)||sample());
@@ -232,7 +274,7 @@ function cellHTML(d,s){
  const mkc=D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<span class="ch mk">${esc(stuName(m.sid))}<b>보강</b></span>`).join('');
  if(!c)return `<div class="cell"><button class="blk empty" data-act="cell" data-d="${d}" data-s="${s}"><span>+ 수업 선택</span>${mkc?`<span class="chs">${mkc}</span>`:''}</button></div>`;
  const chips=c.st.map(id=>{const a=D.att[k+'|'+id];return `<span class="ch ${a==='P'?'ok':a==='A'?'no':''}">${esc(stuName(id))}</span>`}).join('');
- return `<div class="cell"><button class="blk ${lc(c.lec)}" data-act="cell" data-d="${d}" data-s="${s}"><span class="ln"><span>${esc(c.lec)}</span>${D.test[k]?'<span class="tb">테스트</span>':''}</span><span class="cnt">${c.st.length}명</span>${chips||mkc?`<span class="chs">${chips}${mkc}</span>`:''}${D.hw[k]?`<span class="hw">과제 · ${esc(D.hw[k])}</span>`:''}</button></div>`;
+ return `<div class="cell"><button class="blk hs ${lc(c.lec)}" data-act="cell" data-d="${d}" data-s="${s}"><span class="ln"><span>${esc(c.lec)}</span>${D.test[k]?'<span class="tb">테스트</span>':''}</span><span class="cnt">${c.st.length}명</span>${chips||mkc?`<span class="chs">${chips}${mkc}</span>`:''}${D.hw[k]?`<span class="hw">과제 · ${esc(D.hw[k])}</span>`:''}</button><button class="sylb ${lc(c.lec)} ${hasSyl(c.lec)?'':'none'}" data-act="sylv" data-d="${d}" data-s="${s}" aria-label="${esc(c.lec)} 강의계획서 보기">계획서</button></div>`;
 }
 function rTT(){
  const ds=days();
@@ -265,6 +307,147 @@ function asstPop(el,d){
   pop.querySelector('#aAdd').onclick=()=>{a.push({name:'',time:''});draw();const ins=pop.querySelectorAll('input[data-f=name]');ins[ins.length-1].focus()};
  };
  openPop(el,draw);if(!(D.assist[d]||[]).length)pop.querySelector('#aAdd').click();
+}
+
+const hasSyl=l=>!!((D.syl[l]||'').trim()||D.sylPdf[l]);
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pdfLib(){
+ if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const w=await (await fetch(PDFJS+'pdf.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}))}
+ return pdfjsLib;
+}
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('hakwon-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idbGet(k){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function idbPut(k,v){try{const db=await idb();db.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}}
+function gh(path){const g=M.gh;if(!g.owner||!g.repo||!g.token)return null;
+ return {g,url:'https://api.github.com/repos/'+encodeURIComponent(g.owner.trim())+'/'+encodeURIComponent(g.repo.trim())+'/contents/'+path.split('/').map(encodeURIComponent).join('/'),H:{Authorization:'Bearer '+g.token.trim(),Accept:'application/vnd.github+json'}}}
+async function getPdf(p){
+ const c=await idbGet(p.path);if(c)return c;
+ const x=gh(p.path);if(!x)throw new Error('설정 탭에 GitHub 토큰을 넣어야 PDF를 받아올 수 있어요');
+ const r=await fetch(x.url+'?ref='+encodeURIComponent(x.g.branch||'main'),{headers:{...x.H,Accept:'application/vnd.github.raw'}});
+ if(!r.ok)throw new Error('PDF를 받아오지 못했어요 (오류 '+r.status+')');
+ const b=new Blob([await r.arrayBuffer()],{type:'application/pdf'});idbPut(p.path,b);return b;
+}
+async function uploadPdf(lec,file){
+ const x0=gh('x');if(!x0){toast('설정 탭에서 GitHub 토큰을 먼저 넣어 주세요');return}
+ if(file.size>25*1024*1024){toast('PDF가 너무 커요 (25MB 이하로 올려 주세요)');return}
+ const path='syllabus/'+Date.now()+'-'+uid()+'.pdf',x=gh(path);
+ toast('PDF 올리는 중…');
+ const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+ try{
+  const r=await fetch(x.url,{method:'PUT',headers:x.H,body:JSON.stringify({message:'강의계획서 '+lec,content:b64,branch:x.g.branch||'main'})});
+  if(!r.ok)throw new Error('오류 '+r.status);
+  const j=await r.json(),old=D.sylPdf[lec];
+  await idbPut(path,new Blob([file],{type:'application/pdf'}));
+  D.sylPdf[lec]={path,sha:j.content.sha,name:file.name,size:file.size,at:Date.now()};save();
+  if(old&&old.sha){const y=gh(old.path);fetch(y.url,{method:'DELETE',headers:y.H,body:JSON.stringify({message:'이전 강의계획서 삭제',sha:old.sha,branch:y.g.branch||'main'})}).catch(()=>{})}
+  toast('PDF를 올렸어요. 동기화합니다');sylDlg(lec);sync();
+ }catch(e){toast(e instanceof TypeError?'인터넷 연결이 필요해요':'PDF 올리기 실패: '+e.message)}
+}
+async function showPdf(lec,el){
+ const p=D.sylPdf[lec];
+ try{const blob=await getPdf(p);const u=URL.createObjectURL(blob);
+  const lk=el.parentNode.querySelector('#pdfOpen');if(lk){lk.href=u;lk.hidden=false}
+  const lib=await pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  el.innerHTML='';const W=el.clientWidth-16,dpr=Math.min(devicePixelRatio||1,2);
+  for(let i=1;i<=doc.numPages;i++){if(!el.isConnected)return;const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W/v1.width*dpr});
+   const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;el.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+ }catch(e){el.innerHTML='<p class="hint" style="padding:12px">'+esc(e.message||'PDF를 화면에 띄우지 못했어요.')+(el.parentNode.querySelector('#pdfOpen:not([hidden])')?' 위의 \'파일로 열기\'를 눌러 보세요.':'')+'</p>'}
+}
+function sylDlg(lec,edit){
+ const t=D.syl[lec]||'',p=D.sylPdf[lec],cl=lc(lec);
+ const head=`<h2 class="${cl}" style="display:flex;align-items:center;gap:10px"><span class="dot"></span>${esc(lec)}</h2><p class="hint" style="margin:0">강의계획서</p>`;
+ const pdfBar=`<div class="row" style="margin-top:12px"><label class="btn pdfup"><input type="file" accept="application/pdf,.pdf" id="pdfIn" hidden>${p?'PDF 바꾸기':'PDF 올리기'}</label>${p?`<a class="btn" id="pdfOpen" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">파일로 열기</a><button class="ghost danger" id="pdfDel">PDF 빼기</button>`:''}</div>`;
+ if(edit){
+  modal(head+`<textarea id="sylT" placeholder="예)\n1주차: 다항식의 연산\n2주차: 나머지정리와 인수분해\n교재: 기본 정석 공통수학1\n평가: 매주 단원 테스트">${esc(t)}</textarea><div class="mbtn"><span></span><button class="ghost" id="sylBack">취소</button><button class="pri" id="sylOk">저장</button></div>`,b=>{
+   b.classList.add('wide');const ta=b.querySelector('#sylT');ta.focus();
+   b.querySelector('#sylBack').onclick=()=>hasSyl(lec)?sylDlg(lec):closeM();
+   b.querySelector('#sylOk').onclick=()=>{const v=ta.value;if(v.trim())D.syl[lec]=v;else delete D.syl[lec];save();toast('강의계획서를 저장했어요');sylDlg(lec)}});
+  return;
+ }
+ modal(head+pdfBar+(p?`<p class="hint" style="margin:8px 0 0">${esc(p.name)} · ${p.size<1048576?Math.max(1,Math.round(p.size/1024))+'KB':(p.size/1048576).toFixed(1)+'MB'} · ${new Date(p.at).toLocaleDateString('ko-KR')} 올림</p><div class="pdfv" id="pdfV"><p class="hint" style="padding:12px">PDF 불러오는 중…</p></div>`:'')+
+  (t.trim()?`<div class="sylv">${esc(t)}</div>`:(p?'':`<p class="hint" style="margin-top:14px">아직 강의계획서가 없어요. PDF를 올리거나 글로 적어 둘 수 있어요.</p>`))+
+  `<div class="mbtn"><span></span><button class="ghost" data-close>닫기</button><button class="btn" id="sylEd">${t.trim()?'글 수정':'글로 적기'}</button></div>`,b=>{
+  b.classList.add('wide');
+  b.querySelector('#sylEd').onclick=()=>sylDlg(lec,true);
+  b.querySelector('#pdfIn').onchange=e=>{const f=e.target.files[0];if(f)uploadPdf(lec,f)};
+  const del=b.querySelector('#pdfDel');if(del)del.onclick=()=>ask(`'${lec}' 강의계획서 PDF를 뺄까요?`,()=>{const old=D.sylPdf[lec];delete D.sylPdf[lec];save();const y=old&&old.sha&&gh(old.path);if(y)fetch(y.url,{method:'DELETE',headers:y.H,body:JSON.stringify({message:'강의계획서 삭제',sha:old.sha,branch:y.g.branch||'main'})}).catch(()=>{});sylDlg(lec)},'빼기');
+  if(p)showPdf(lec,b.querySelector('#pdfV'));
+ });
+}
+
+/* ---------- 학사일정 · 내신 ---------- */
+const KINDS={sem1:'1학기',sem2:'2학기',mid1:'1학기 중간고사',fin1:'1학기 기말고사',mid2:'2학기 중간고사',fin2:'2학기 기말고사',vac:'방학',etc:'행사·기타'};
+const kcls=k=>/^sem/.test(k)?'k-sem':/^mid/.test(k)?'k-mid':/^fin/.test(k)?'k-fin':k==='vac'?'k-vac':'k-etc';
+let cm=new Date(new Date().getFullYear(),new Date().getMonth(),1),schF='',selSch=null;
+const schName=id=>(D.schools.find(s=>s.id===id)||{name:'(삭제된 학교)'}).name;
+const schShort=id=>schName(id).replace('고등학교','고').replace('중학교','중');
+const fmtD=s=>{const d=pd(s);return md(d)+'('+DAYS[dow(d)]+')'};
+const fmtR=e=>e.end&&e.end!==e.start?fmtD(e.start)+' ~ '+fmtD(e.end):fmtD(e.start);
+function calHTML(evs,arrow){
+ const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),start=addD(first,-dow(first)),end=addD(last,6-dow(last)),today=ymd(new Date());
+ let h=`<div class="cal"><div class="calh">${['월','화','수','목','금','토','일'].map(d=>`<b>${d}</b>`).join('')}</div>`;
+ for(let ws=start;ws<=end;ws=addD(ws,7)){
+  const a=ymd(ws),b=ymd(addD(ws,6)),lanes=[],out=[];
+  evs.filter(e=>e.start<=b&&(e.end||e.start)>=a).sort((x,z)=>x.start.localeCompare(z.start)||(z.end||z.start).localeCompare(x.end||x.start)).forEach(e=>{
+   const E=e.end||e.start,s0=e.start<a?0:dow(pd(e.start)),e0=E>b?6:dow(pd(E));let L=0;
+   while((lanes[L]||[]).some(([p,q])=>!(e0<p||s0>q)))L++;(lanes[L]=lanes[L]||[]).push([s0,e0]);out.push({e,s0,e0,L,cl:e.start<a,cr:E>b})});
+  h+=`<div class="cw" style="--lanes:${lanes.length}">`;
+  for(let i=0;i<7;i++){const d=addD(ws,i),ds=ymd(d);h+=`<div class="cd ${d.getMonth()!==m?'out':''} ${ds===today?'tod':''}" style="grid-column:${i+1}" ${arrow?'':`data-act="evday" data-date="${ds}"`}><span>${d.getDate()}</span></div>`}
+  out.forEach(o=>{h+=`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evv" data-id="${o.e.id}" title="${esc(schName(o.e.sid)+' · '+o.e.title+' · '+fmtR(o.e))}"><span>${D.schools.length>1&&!schF?`<small>${esc(schShort(o.e.sid))}</small> `:''}${esc(o.e.title)}</span></button>`});
+  h+='</div>';
+ }
+ return h+'</div>';
+}
+const monthBar=()=>`<div class="mbar"><button class="ib" data-act="mon" data-n="-1" aria-label="이전 달">‹</button><b>${cm.getFullYear()}년 ${cm.getMonth()+1}월</b><button class="ib" data-act="mon" data-n="1" aria-label="다음 달">›</button>${cm.getFullYear()===new Date().getFullYear()&&cm.getMonth()===new Date().getMonth()?'':'<button class="tbtn" data-act="mon" data-n="0">이번 달</button>'}</div>`;
+const schChips=()=>D.schools.length>1?`<div class="schips"><button class="sc ${!schF?'on':''}" data-act="schf" data-id="">전체 학교</button>${D.schools.map(s=>`<button class="sc ${schF===s.id?'on':''}" data-act="schf" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>`:'';
+const noSchools=()=>`<div class="card panel" style="max-width:640px"><h2>먼저 학교를 추가해 주세요</h2><p class="hint">설정 탭의 '학교'에서 학교 이름, 지역, 학년, 수학 교과서, 홈페이지 주소를 넣으면 이 탭에서 학사일정과 시험범위를 볼 수 있어요.</p><a class="pri" href="#setup" style="display:inline-flex;align-items:center;text-decoration:none">설정으로 가기</a></div>`;
+function rCal(){
+ if(!D.schools.length)return noSchools();
+ const evs=D.events.filter(e=>!schF||e.sid===schF),y=cm.getFullYear(),m=cm.getMonth(),ms=ymd(new Date(y,m,1)),me=ymd(new Date(y,m+1,0));
+ const list=evs.filter(e=>e.start<=me&&(e.end||e.start)>=ms).sort((a,b)=>a.start.localeCompare(b.start));
+ return `<div class="card panel">${monthBar()}${schChips()}${calHTML(evs,false)}<div class="legend"><span class="kb k-sem"></span>학기<span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span class="kb k-vac"></span>방학<span class="kb k-etc"></span>행사·기타<span>· 날짜를 누르면 일정을 추가할 수 있어요</span></div></div>
+ <div class="card panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>${m+1}월 일정 ${list.length}개</h2><button class="pri" data-act="evadd">+ 일정 추가</button></div><div class="mlist">${list.map(e=>`<div class="lrow"><span class="kb ${kcls(e.kind)}"></span><span style="flex:1"><b>${esc(e.title)}</b> <small class="hint">${esc(schName(e.sid))}</small><br><small class="hint">${fmtR(e)}${e.src?' · '+esc(e.src):''}</small></span><button class="ghost" data-act="evv" data-id="${e.id}">수정</button></div>`).join('')||'<p class="hint">이 달에는 일정이 없어요.</p>'}</div></div>`;
+}
+function rExam(){
+ if(!D.schools.length)return noSchools();
+ const evs=D.events.filter(e=>/^(sem|mid|fin)/.test(e.kind)&&(!schF||e.sid===schF));
+ const s=D.schools.find(x=>x.id===selSch)||D.schools[0],order=['mid1','fin1','mid2','fin2'];
+ const ex=D.exams.filter(x=>x.sid===s.id).sort((a,b)=>order.indexOf(a.term)-order.indexOf(b.term)||String(a.grade).localeCompare(String(b.grade)));
+ const per=t=>{const e=D.events.filter(v=>v.sid===s.id&&v.kind===t).sort((a,b)=>b.start.localeCompare(a.start))[0];return e?fmtR(e):'기간 미정'};
+ return `<div class="card panel">${monthBar()}${schChips()}${calHTML(evs,true)}<div class="legend"><span class="kb k-sem"></span>학기<span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span>· 기간은 학사일정 탭에서 넣고 고칠 수 있어요</span></div></div>
+ <div class="card panel"><h2>학교별 수학 시험범위·교과서</h2><p class="hint">학교를 누르면 그 학교의 시험범위와 교과서가 보여요.</p><div class="schips">${D.schools.map(x=>`<button class="sc ${x.id===s.id?'on':''}" data-act="selsch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+ <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:4px 0 0;font-size:20px">${esc(s.name)}</h3><p class="hint" style="margin:2px 0 0">${esc([s.region,s.grades].filter(Boolean).join(' · '))}${s.home?` · <a href="${esc(s.home)}" target="_blank" rel="noopener">학교 홈페이지</a>`:''}</p></div><button class="btn" data-act="exadd" data-id="${s.id}">+ 시험범위 추가</button></div>
+ <div class="books"><b>수학 교과서</b><span class="pre">${s.books?esc(s.books):'<span class="hint">아직 없음 · 설정의 학교에서 넣을 수 있어요</span>'}</span></div>
+ ${ex.map(x=>`<div class="exc"><div class="row" style="justify-content:space-between"><h4><span class="kb ${kcls(x.term)}"></span> ${KINDS[x.term]}${x.grade?' · '+esc(x.grade):''}</h4><button class="ghost" data-act="exed" data-id="${x.id}">수정</button></div><p class="hint" style="margin:2px 0 8px">${per(x.term)}${x.at?' · '+new Date(x.at).toLocaleDateString('ko-KR')+' 갱신':''}</p><div class="pre">${esc(x.range)||'<span class="hint">범위 미정</span>'}</div>${x.book?`<p class="hint" style="margin:8px 0 0">교과서·부교재: ${esc(x.book)}</p>`:''}</div>`).join('')||'<p class="hint" style="margin-top:12px">아직 등록된 시험범위가 없어요. 학교에서 시험범위 공지가 올라오면 채워 넣어요.</p>'}</div>`;
+}
+function evDlg(id,date){
+ const isNew=!id,e=isNew?{id:uid(),sid:schF||(D.schools[0]||{}).id,kind:'etc',title:'',start:date||ymd(new Date()),end:''}:D.events.find(x=>x.id===id);if(!e)return;
+ modal(`<h2>${isNew?'일정 추가':'일정 수정'}</h2>
+ <label class="f">학교<select id="eS">${D.schools.map(s=>`<option value="${s.id}" ${s.id===e.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+ <label class="f">종류<select id="eK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===e.kind?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="f">이름<input id="eT" value="${esc(e.title)}" placeholder="예: 입학식, 1학기 중간고사"></label>
+ <div class="grid2"><label class="f">시작일<input type="date" id="eA" value="${e.start}"></label><label class="f">종료일 (하루면 비워 두기)<input type="date" id="eB" value="${e.end||''}"></label></div>
+ <div class="mbtn">${isNew?'':'<button class="ghost danger" id="eDel">삭제</button>'}<span></span><button class="ghost" data-close>취소</button><button class="pri" id="eOk">저장</button></div>`,b=>{
+  const K=b.querySelector('#eK'),T=b.querySelector('#eT');let prev=KINDS[e.kind];
+  K.onchange=()=>{if(!T.value.trim()||T.value===prev)T.value=KINDS[K.value]==='행사·기타'?'':KINDS[K.value];prev=KINDS[K.value]};
+  b.querySelector('#eOk').onclick=()=>{const A=b.querySelector('#eA').value,B=b.querySelector('#eB').value;if(!A){toast('시작일을 넣어 주세요');return}
+   Object.assign(e,{sid:b.querySelector('#eS').value,kind:K.value,title:T.value.trim()||KINDS[K.value],start:B&&B<A?B:A,end:B&&B!==A?(B<A?A:B):''});
+   if(isNew)D.events.push(e);closeM();save()};
+  const del=b.querySelector('#eDel');if(del)del.onclick=()=>ask(`'${e.title}' 일정을 지울까요?`,()=>{D.events=D.events.filter(x=>x!==e);save()},'삭제');
+ });
+}
+function exDlg(id,sid){
+ const isNew=!id,s0=D.schools.find(x=>x.id===sid)||D.schools[0],x=isNew?{id:uid(),sid:s0.id,term:'mid1',grade:(s0.grades||'').split(/[,·\s]+/)[0]||'',range:'',book:''}:D.exams.find(v=>v.id===id);if(!x)return;
+ modal(`<h2>수학 시험범위 ${isNew?'추가':'수정'}</h2>
+ <label class="f">학교<select id="xS">${D.schools.map(s=>`<option value="${s.id}" ${s.id===x.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+ <div class="grid2"><label class="f">시험<select id="xT">${['mid1','fin1','mid2','fin2'].map(k=>`<option value="${k}" ${k===x.term?'selected':''}>${KINDS[k]}</option>`).join('')}</select></label><label class="f">학년·과목<input id="xG" value="${esc(x.grade)}" placeholder="예: 고1 공통수학1"></label></div>
+ <label class="f">시험범위<textarea id="xR" rows="5" placeholder="예: 교과서 p.10~78 (다항식 ~ 복소수)\n부교재 쎈 A·B단계">${esc(x.range)}</textarea></label>
+ <label class="f">교과서·부교재<input id="xB" value="${esc(x.book||'')}" placeholder="예: 미래엔 공통수학1, 쎈"></label>
+ <div class="mbtn">${isNew?'':'<button class="ghost danger" id="xDel">삭제</button>'}<span></span><button class="ghost" data-close>취소</button><button class="pri" id="xOk">저장</button></div>`,b=>{
+  b.querySelector('#xOk').onclick=()=>{Object.assign(x,{sid:b.querySelector('#xS').value,term:b.querySelector('#xT').value,grade:b.querySelector('#xG').value.trim(),range:b.querySelector('#xR').value.trim(),book:b.querySelector('#xB').value.trim(),at:Date.now()});if(isNew)D.exams.push(x);selSch=x.sid;closeM();save()};
+  const del=b.querySelector('#xDel');if(del)del.onclick=()=>ask('이 시험범위를 지울까요?',()=>{D.exams=D.exams.filter(v=>v!==x);save()},'삭제');
+ });
 }
 
 /* ---------- 출결 ---------- */
@@ -316,7 +499,8 @@ function optsHTML(id){
 /* ---------- 설정 ---------- */
 function rSet(){
  const g=M.gh;
- return `<div class="cols"><div><div class="card panel"><h2>강의 목록</h2><p class="hint">시간표 칸을 누르면 이 목록이 떠요. 이름을 고치면 시간표에도 바로 반영돼요.</p>${D.lectures.map((l,i)=>`<div class="lrow ${lc(l)}"><span class="dot"></span><input value="${esc(l)}" data-act="lec" data-i="${i}" aria-label="강의 이름"><button class="sq" data-act="lecup" data-i="${i}" aria-label="위로">↑</button><button class="sq" data-act="lecdn" data-i="${i}" aria-label="아래로">↓</button><button class="sq danger" data-act="lecdel" data-i="${i}" aria-label="강의 삭제">×</button></div>`).join('')}<div class="lrow" style="margin-top:12px"><input id="newLec" placeholder="새 강의 이름"><button class="pri" data-act="lecadd">추가</button></div></div>
+ return `<div class="cols"><div><div class="card panel"><h2>강의 목록</h2><p class="hint">시간표 칸을 누르면 이 목록이 떠요. 이름을 고치면 시간표에도 바로 반영돼요.</p>${D.lectures.map((l,i)=>`<div class="lrow ${lc(l)}"><span class="dot"></span><input value="${esc(l)}" data-act="lec" data-i="${i}" aria-label="강의 이름"><button class="sq" data-act="lecup" data-i="${i}" aria-label="위로">↑</button><button class="sq" data-act="lecdn" data-i="${i}" aria-label="아래로">↓</button><button class="sq danger" data-act="lecdel" data-i="${i}" aria-label="강의 삭제">×</button><button class="sylbtn ${hasSyl(l)?'':'none'}" data-act="syl" data-i="${i}">계획서</button></div>`).join('')}<div class="lrow" style="margin-top:12px"><input id="newLec" placeholder="새 강의 이름"><button class="pri" data-act="lecadd">추가</button></div></div>
+ <div class="card panel"><h2>학교</h2><p class="hint">내신·학사일정 탭에 쓰여요. 학년과 수학 교과서는 학교별로 적어 두세요.</p>${D.schools.map(s=>`<div class="schrow"><input value="${esc(s.name)}" data-act="sch" data-id="${s.id}" data-f="name" placeholder="학교 이름" aria-label="학교 이름" style="font-weight:700"><input value="${esc(s.region||'')}" data-act="sch" data-id="${s.id}" data-f="region" placeholder="지역 (예: 서울 강남)" aria-label="지역"><button class="sq danger" data-act="schdel" data-id="${s.id}" aria-label="학교 삭제">×</button><input value="${esc(s.grades||'')}" data-act="sch" data-id="${s.id}" data-f="grades" placeholder="학년 (예: 고1, 고2)" aria-label="학년"><input value="${esc(s.home||'')}" data-act="sch" data-id="${s.id}" data-f="home" placeholder="홈페이지 주소" aria-label="홈페이지 주소"><span></span><input class="full" value="${esc(s.books||'')}" data-act="sch" data-id="${s.id}" data-f="books" placeholder="수학 교과서 (예: 고1 공통수학1·2 미래엔)" aria-label="수학 교과서"></div>`).join('')}<div class="lrow" style="margin-top:12px"><input id="newSch" placeholder="새 학교 이름 (예: ○○고등학교)"><button class="pri" data-act="schadd">추가</button></div></div>
  <div class="card panel"><h2>학원과 시간대</h2><p class="hint">시간을 바꾸면 시간표 왼쪽 칸에 바로 반영돼요.</p><label class="f">학원 이름 (화면 제목)<input value="${esc(D.title)}" data-act="title"></label>${D.slots.map((s,i)=>`<label class="f">${i+1}교시<input value="${esc(s)}" data-act="slot" data-i="${i}"></label>`).join('')}<label class="tg"><input type="checkbox" data-act="sun" ${D.showSun?'checked':''} style="accent-color:var(--pri)">일요일도 표시</label></div></div>
  <div><div class="card panel"><h2>GitHub 동기화</h2><p class="hint">휴대폰과 컴퓨터에 같은 저장소 정보를 넣고 '동기화'를 누르면 GitHub의 데이터 파일 하나로 내용을 맞춰요. 토큰은 이 기기에만 저장돼요.</p>
  <div class="grid2"><label class="f">GitHub 아이디<input value="${esc(g.owner)}" data-act="gh" data-f="owner" autocapitalize="off"></label><label class="f">저장소 이름<input value="${esc(g.repo)}" data-act="gh" data-f="repo" autocapitalize="off"></label><label class="f">브랜치<input value="${esc(g.branch)}" data-act="gh" data-f="branch" autocapitalize="off"></label><label class="f">데이터 파일<input value="${esc(g.path)}" data-act="gh" data-f="path" autocapitalize="off"></label></div>
@@ -326,7 +510,7 @@ function rSet(){
  <button class="ghost danger" data-act="reset" style="margin-top:10px;padding:0">모두 비우기 (예시 데이터 삭제)</button></div></div></div>`;
 }
 
-const TABS={timetable:rTT,attendance:rAtt,students:rStu,setup:rSet};
+const TABS={timetable:rTT,attendance:rAtt,students:rStu,exams:rExam,calendar:rCal,setup:rSet};
 function tab(){const t=location.hash.slice(1);return TABS[t]?t:'timetable'}
 function render(){
  const t=tab(),n=days().length;$('#main').innerHTML=TABS[t]();
@@ -346,7 +530,7 @@ function openPop(el,draw){popAnchor=el;pop.hidden=false;draw();
  if(y+h>innerHeight-8)y=Math.max(8,Math.min(r.top-h-6,innerHeight-h-8));
  pop.style.left=(x+scrollX)+'px';pop.style.top=(y+scrollY)+'px';}
 function closePop(){pop.hidden=true;popAnchor=null}
-function modal(html,bind){closePop();const m=$('#modal'),b=m.querySelector('.box');b.innerHTML=html;m.hidden=false;bind&&bind(b)}
+function modal(html,bind){closePop();const m=$('#modal'),b=m.querySelector('.box');b.className='box';b.innerHTML=html;m.hidden=false;bind&&bind(b)}
 function closeM(){$('#modal').hidden=true}
 function ask(msg,ok,label){modal(`<h2>확인</h2><p>${esc(msg)}</p><div class="mbtn"><span></span><button class="ghost" data-close>취소</button><button class="pri" id="aOk">${esc(label||'확인')}</button></div>`,b=>b.querySelector('#aOk').onclick=()=>{closeM();ok()})}
 
@@ -391,6 +575,18 @@ document.addEventListener('click',e=>{
  else if(a==='wk'){const n=+b.dataset.n;wk=n?addD(wk,7*n):monday(new Date());render()}
  else if(a==='cell')cellPop(b,+b.dataset.d,+b.dataset.s);
  else if(a==='asst')asstPop(b,+b.dataset.d);
+ else if(a==='mon'){const n=+b.dataset.n;cm=n?new Date(cm.getFullYear(),cm.getMonth()+n,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);render()}
+ else if(a==='schf'){schF=b.dataset.id;render()}
+ else if(a==='selsch'){selSch=b.dataset.id;render()}
+ else if(a==='evv')evDlg(b.dataset.id);
+ else if(a==='evadd')evDlg(null);
+ else if(a==='evday')evDlg(null,b.dataset.date);
+ else if(a==='exadd')exDlg(null,b.dataset.id);
+ else if(a==='exed')exDlg(b.dataset.id);
+ else if(a==='schadd'){const v=$('#newSch').value.trim();if(v){D.schools.push({id:uid(),name:v});save()}}
+ else if(a==='schdel'){const id=b.dataset.id;ask(schName(id)+'을(를) 지울까요? 이 학교의 학사일정과 시험범위도 함께 지워져요.',()=>{D.schools=D.schools.filter(x=>x.id!==id);D.events=D.events.filter(x=>x.sid!==id);D.exams=D.exams.filter(x=>x.sid!==id);if(schF===id)schF='';save()},'삭제')}
+ else if(a==='syl')sylDlg(D.lectures[i]);
+ else if(a==='sylv'){const c=D.tt[b.dataset.d+'|'+b.dataset.s];if(c)sylDlg(c.lec)}
  else if(a==='mark'){const k=b.dataset.k,cur=D.att[k],nx=cur===undefined?'P':cur==='P'?'A':undefined;if(nx)D.att[k]=nx;else delete D.att[k];
   if(nx!=='A')D.makeups=D.makeups.filter(x=>x.from!==k);save()}
  else if(a==='mkup')mkDlg(b.dataset.sid,b.dataset.k);
@@ -406,12 +602,13 @@ document.addEventListener('click',e=>{
  else if(a==='lecdel'){const n=Object.values(D.tt).filter(c=>c.lec===D.lectures[i]).length;ask(`'${D.lectures[i]}'을 목록에서 지울까요?`+(n?` 이 강의로 잡힌 시간 ${n}개는 이름을 그대로 유지해요.`:''),()=>{D.lectures.splice(i,1);save()},'삭제')}
  else if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(D)).then(()=>toast('데이터를 복사했어요'),()=>{$('#impT').value=JSON.stringify(D);$('#impT').select();toast('아래 칸의 내용을 직접 복사해 주세요')})}
  else if(a==='imp'){try{const x=JSON.parse($('#impT').value);if(!x.students)throw 0;ask('지금 데이터를 붙여넣은 내용으로 바꿀까요?',()=>{D=migrate(x);save();toast('불러왔어요')})}catch(err){toast('올바른 백업 데이터가 아니에요')}}
- else if(a==='reset')ask('학생·시간표·출결을 모두 비울까요? 강의 목록은 기본값으로 돌아가요.',()=>{D=empty();save()},'모두 비우기');
+ else if(a==='reset')ask('학생·시간표·출결을 모두 비울까요? 강의 목록은 기본값으로 돌아가요.',()=>{D=migrate(empty());save()},'모두 비우기');
 });
 document.addEventListener('change',e=>{
  const t=e.target,a=t.dataset.act;if(!a)return;const i=+t.dataset.i,v=t.value.trim();
  if(a==='stuname'){const s=D.students.find(x=>x.id===t.dataset.id);if(s&&v){s.name=v;save()}}
- else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;Object.values(D.tt).forEach(c=>{if(c.lec===old)c.lec=v});save()}
+ else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;Object.values(D.tt).forEach(c=>{if(c.lec===old)c.lec=v});for(const o of[D.syl,D.sylPdf])if(o[old]!==undefined&&o[v]===undefined){o[v]=o[old];delete o[old]}save()}
+ else if(a==='sch'){const sc=D.schools.find(x=>x.id===t.dataset.id);if(sc){if(t.dataset.f==='name'&&!v)return render();sc[t.dataset.f]=v;save()}}
  else if(a==='slot'){if(v){D.slots[i]=v;save()}}
  else if(a==='title'){D.title=v||'학원 시간표';save()}
  else if(a==='sun'){D.showSun=t.checked;save()}
