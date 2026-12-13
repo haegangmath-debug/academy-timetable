@@ -187,10 +187,10 @@ textarea{resize:vertical}
 .cd.tod span{background:var(--pri);color:var(--on-pri);border-radius:8px;padding:1px 7px}
 .ev{position:relative;z-index:1;margin:1px 3px;border:0;border-radius:6px;font-size:12px;font-weight:700;text-align:left;padding:0 7px;height:24px;color:#fff;overflow:hidden;min-width:0}
 .ev span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:24px}
-.ev small{opacity:.85;font-weight:600;font-size:11px}
+.ev small{opacity:.85;font-weight:600;font-size:11px}.ev .tt{font-style:normal}
 .k-sem{background:#5b7bff}.k-mid{background:#f08c00}.k-fin{background:#e03131}.k-vac{background:#12b886}.k-etc{background:#868e96}
 .ev.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.ev.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
-.arw{border-radius:0!important;padding:0 16px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.arw{border-radius:0!important;padding:0 16px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}.arw.k-fin{background:light-dark(#ffd6d6,#6b1f1f);color:light-dark(#a51111,#ffe3e3)}.arw.k-mid{background:light-dark(#ffe2bd,#6b3d00);color:light-dark(#9a4a00,#fff0db)}
 .arw.cl{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:7px}
 .arw.cr{clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);padding-right:7px}.arw.cl.cr{clip-path:none}
 .arw.k-sem{background:light-dark(#c9d3ff,#2b3a80);color:light-dark(#1d2f9e,#e3e8ff)}
@@ -201,7 +201,7 @@ textarea{resize:vertical}
 .pre{white-space:pre-wrap}
 .schrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .schrow .full{grid-column:1/3}
-@media(max-width:760px){.ev{font-size:11px;padding:0 4px}.ev small{display:none}.cd{padding:3px 4px;font-size:12px}.arw{padding:0 10px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}.arw.cl{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%)}.arw.cr{clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}}
+@media(max-width:760px){.ev{font-size:11px;padding:0 4px}.ev small.gk,.ev small+.tt{display:none}.ev small{font-size:11px;opacity:1;font-weight:700}.cd{padding:3px 4px;font-size:12px}.arw{padding:0 10px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}.arw.cl{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%)}.arw.cr{clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:#171a21;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;max-width:90vw;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.hd h1{font-size:19px}.hd p,.sst{display:none}.wk{margin-left:0;width:100%;justify-content:space-between}.cols{grid-template-columns:minmax(0,1fr)}
@@ -389,12 +389,14 @@ function calHTML(evs,arrow){
  let h=`<div class="cal"><div class="calh">${['월','화','수','목','금','토','일'].map(d=>`<b>${d}</b>`).join('')}</div>`;
  for(let ws=start;ws<=end;ws=addD(ws,7)){
   const a=ymd(ws),b=ymd(addD(ws,6)),lanes=[],out=[];
-  evs.filter(e=>e.start<=b&&(e.end||e.start)>=a).sort((x,z)=>x.start.localeCompare(z.start)||(z.end||z.start).localeCompare(x.end||x.start)).forEach(e=>{
+  let wv=evs.filter(e=>e.start<=b&&(e.end||e.start)>=a);
+  if(!schF&&D.schools.length>1){const g=new Map();for(const e of wv){const k=e.kind+'|'+e.start+'|'+(e.end||'')+(e.kind==='etc'?'|'+e.title:'');if(!g.has(k))g.set(k,[]);g.get(k).push(e)}wv=[...g.values()].map(L=>L.length<2?L[0]:{...L[0],grp:L})}
+  wv.sort((x,z)=>x.start.localeCompare(z.start)||(z.end||z.start).localeCompare(x.end||x.start)).forEach(e=>{
    const E=e.end||e.start,s0=e.start<a?0:dow(pd(e.start)),e0=E>b?6:dow(pd(E));let L=0;
    while((lanes[L]||[]).some(([p,q])=>!(e0<p||s0>q)))L++;(lanes[L]=lanes[L]||[]).push([s0,e0]);out.push({e,s0,e0,L,cl:e.start<a,cr:E>b})});
   h+=`<div class="cw" style="--lanes:${lanes.length}">`;
   for(let i=0;i<7;i++){const d=addD(ws,i),ds=ymd(d);h+=`<div class="cd ${d.getMonth()!==m?'out':''} ${ds===today?'tod':''}" style="grid-column:${i+1}" ${arrow?'':`data-act="evday" data-date="${ds}"`}><span>${d.getDate()}</span></div>`}
-  out.forEach(o=>{h+=`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evv" data-id="${o.e.id}" title="${esc(schName(o.e.sid)+' · '+o.e.title+' · '+fmtR(o.e))}"><span>${D.schools.length>1&&!schF?`<small>${esc(schShort(o.e.sid))}</small> `:''}${esc(o.e.title)}</span></button>`});
+  out.forEach(o=>{const G=o.e.grp;h+=G?`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evgrp" data-ids="${G.map(x=>x.id).join(',')}" title="${esc(G.map(x=>schName(x.sid)+' · '+x.title).join('\n')+'\n'+fmtR(o.e))}"><span>${esc(G.map(x=>schShort(x.sid)).join('·'))} <small class="gk">${esc(o.e.kind==='etc'?o.e.title:KINDS[o.e.kind])}</small></span></button>`:`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evv" data-id="${o.e.id}" title="${esc(schName(o.e.sid)+' · '+o.e.title+' · '+fmtR(o.e))}"><span>${D.schools.length>1&&!schF?`<small>${esc(schShort(o.e.sid))}</small> `:''}<i class="tt">${esc(o.e.title)}</i></span></button>`});
   h+='</div>';
  }
  return h+'</div>';
@@ -594,6 +596,7 @@ document.addEventListener('click',e=>{
  else if(a==='schf'){schF=b.dataset.id;render()}
  else if(a==='selsch'){selSch=b.dataset.id;render()}
  else if(a==='evv')evDlg(b.dataset.id);
+ else if(a==='evgrp'){const L=b.dataset.ids.split(',').map(i=>D.events.find(e=>e.id===i)).filter(Boolean);if(L.length)modal(`<h2>${esc(fmtR(L[0]))}</h2><div class="mlist">${L.map(e=>`<div class="lrow"><span class="kb ${kcls(e.kind)}"></span><span style="flex:1"><b>${esc(schName(e.sid))}</b> <small class="hint">${esc(e.title)}</small></span><button class="ghost" data-act="evv" data-id="${e.id}">수정</button></div>`).join('')}</div><div class="mbtn"><span></span><button class="pri" data-close>닫기</button></div>`)}
  else if(a==='evadd')evDlg(null);
  else if(a==='schload')ask('학교 학사일정을 불러올까요? 전에 불러온 학교 일정은 새것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.',loadSch,'불러오기');
  else if(a==='evday')evDlg(null,b.dataset.date);
