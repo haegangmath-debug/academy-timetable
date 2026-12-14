@@ -52,6 +52,7 @@ main{padding-bottom:60px}
 .tm{position:sticky;left:0;z-index:1;background:var(--card);padding:12px 8px 0 8px;border-top:1px solid var(--line)}
 .tm b{display:block;font-size:15px}
 .tm small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+button.tm{display:block;width:100%;text-align:left;font:inherit;color:inherit;border-left:0;border-right:0;border-bottom:0;cursor:pointer;border-radius:0}button.tm:hover{background:var(--soft,#f1f3f9)}.tm .wkb{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#fff;background:var(--pri);border-radius:6px;padding:1px 5px;white-space:nowrap}@media(max-width:760px){.tm .wkb{font-size:10px;padding:1px 3px}}
 .cell{padding:5px;border-top:1px solid var(--line);min-height:150px;display:flex;position:relative}
 .blk.hs{padding-bottom:40px}
 .sylb{position:absolute;right:12px;bottom:12px;border:0;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;background:light-dark(rgba(255,255,255,.85),rgba(0,0,0,.3));color:var(--ci);min-height:28px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
@@ -260,8 +261,10 @@ let wk=monday(new Date()),openStu=null,stuQ='';
 const days=()=>D.showSun?[0,1,2,3,4,5,6]:[0,1,2,3,4,5];
 const stuName=id=>(D.students.find(s=>s.id===id)||{name:'(삭제된 학생)'}).name;
 const lc=l=>{const i=D.lectures.indexOf(l);return i<0?'cx':'c'+(i%10)};
-const slotStart=s=>(D.slots[s]||'').split(/[–~-]/)[0].trim();
-const slotEnd=s=>((D.slots[s]||'').split(/[–~-]/)[1]||'').trim();
+const wkSl=w=>((D.wkSlots||{})[ymd(w||wk)]||null);
+const SL=w=>{const o=wkSl(w);return D.slots.map((x,i)=>(o&&o[i])||x)};
+const slotStart=s=>(SL()[s]||'').split(/[–~-]/)[0].trim();
+const slotEnd=s=>((SL()[s]||'').split(/[–~-]/)[1]||'').trim();
 const persist=()=>{LS.set(KEY,D);LS.set(MKEY,M)};
 function save(){D.updatedAt=Date.now();M.dirty=true;persist();render()}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
@@ -279,14 +282,14 @@ function cellHTML(d,s){
 function rTT(){
  const ds=days();
  let h=`<div class="card board"><div class="tt" style="--n:${ds.length}"><div class="tm" style="border:0"></div>${ds.map(dayHead).join('')}`;
- D.slots.forEach((sl,s)=>{h+=`<div class="tm"><b>${esc(slotStart(s))}</b><small>~ ${esc(slotEnd(s))}</small><small>${s+1}교시</small></div>`+ds.map(d=>cellHTML(d,s)).join('')});
+ const ow=wkSl();D.slots.forEach((sl,s)=>{const ch=ow&&ow[s]&&ow[s]!==sl;h+=`<button class="tm" data-act="wktime" title="이 주 수업 시간 바꾸기"><b>${esc(slotStart(s))}</b><small>~ ${esc(slotEnd(s))}</small><small>${s+1}교시</small>${ch?'<span class="wkb">이 주만</span>':''}</button>`+ds.map(d=>cellHTML(d,s)).join('')});
  h+=`<div class="tm ac"><b>조교</b><small>근무</small></div>`+ds.map(d=>{const a=(D.assist[d]||[]).filter(x=>x.name||x.time);return `<div class="cell ac"><button class="as" data-act="asst" data-d="${d}">${a.length?a.map(x=>`<span><b>${esc(x.name||'이름 없음')}</b><small>${esc(x.time)}</small></span>`).join(''):'<em>+ 조교</em>'}</button></div>`}).join('');
- return h+`</div><div class="legend"><span class="ch">출결 전</span><span class="ch ok">출석</span><span class="ch no">결석</span><span class="ch mk">이름<b>보강</b></span><span class="tb">테스트</span><span>· 칸을 누르면 강의를 고를 수 있어요</span></div></div>`;
+ return h+`</div><div class="legend"><span class="ch">출결 전</span><span class="ch ok">출석</span><span class="ch no">결석</span><span class="ch mk">이름<b>보강</b></span><span class="tb">테스트</span><span>· 칸을 누르면 강의를 고를 수 있어요 · 왼쪽 시간을 누르면 이 주만 수업 시간을 바꿀 수 있어요</span></div></div>`;
 }
 function cellPop(el,d,s){
  const key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
  const draw=()=>{const c=D.tt[key];
-  pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(D.slots[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}
+  pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(SL()[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}
   ${c?`<div class="psec"><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label></div>
   <details class="psec" ${c.st.length?'':'open'}><summary>수강생 ${c.st.length}명</summary><div class="pick">${D.students.map(x=>`<label class="pk ${c.st.includes(x.id)?'on':''}"><input type="checkbox" value="${x.id}" ${c.st.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')||'<span class="hint">학생 리스트에서 학생을 먼저 추가하세요.</span>'}</div></details>`:''}`;
   pop.querySelectorAll('.lo').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
@@ -438,6 +441,12 @@ async function loadSch(auto){
  }
  D.schEvVer=j.ver||'';if(auto){persist();render();return}save();toast(c?c+'개 학교 일정 '+n+'개'+(m?', 시험범위 '+m+'개':'')+'를 넣었어요':'목록에 맞는 학교가 없어요')
 }
+function wkTimeDlg(){
+ const k=ymd(wk),cur=SL(),last=addD(wk,days().length-1);
+ modal(`<h2>${md(wk)} ~ ${md(last)} 주 수업 시간</h2><p class="hint">이 주에만 적용돼요. 다른 주는 설정의 기본 시간(${D.slots.map(esc).join(', ')}) 그대로예요.</p>${cur.map((x,i)=>`<label class="f">${i+1}교시 <small class="hint">기본 ${esc(D.slots[i])}</small><input class="wkI" value="${esc(x)}" placeholder="${esc(D.slots[i])}"></label>`).join('')}<div class="mbtn">${wkSl()?'<button class="ghost danger" id="wDel">기본 시간으로</button>':''}<span></span><button class="ghost" data-close>취소</button><button class="pri" id="wOk">이 주만 저장</button></div>`,b=>{
+  b.querySelector('#wOk').onclick=()=>{const v=[...b.querySelectorAll('.wkI')].map((x,i)=>x.value.trim()||D.slots[i]);D.wkSlots=D.wkSlots||{};if(v.every((x,i)=>x===D.slots[i]))delete D.wkSlots[k];else D.wkSlots[k]=v;closeM();save();toast(md(wk)+' 주 수업 시간을 바꿨어요')};
+  const del=b.querySelector('#wDel');if(del)del.onclick=()=>{delete D.wkSlots[k];closeM();save();toast('이 주를 기본 시간으로 되돌렸어요')}})
+}
 function evDlg(id,date){
  const isNew=!id,e=isNew?{id:uid(),sid:schF||(D.schools[0]||{}).id,kind:'etc',title:'',start:date||ymd(new Date()),end:''}:D.events.find(x=>x.id===id);if(!e)return;
  modal(`<h2>${isNew?'일정 추가':'일정 수정'}</h2>
@@ -484,7 +493,7 @@ function rAtt(){
  const up=D.makeups.filter(m=>m.date>=ymd(new Date())).sort((a,b)=>a.date.localeCompare(b.date)||a.slot-b.slot);
  return `<div class="card board"><div class="at" style="--n:${ds.length}"><div class="dh" style="text-align:left;padding-left:10px"><small>학생</small><b style="font-size:15px;padding:0">${D.students.length}명</b></div>${ds.map(dayHead).join('')}${rows.join('')}</div>${D.students.length?'':'<p class="hint" style="padding:20px">학생 리스트에서 학생을 추가하세요.</p>'}
  <div class="legend"><span>칸을 누를 때마다</span><span class="ch">출결 전</span>→<span class="ch ok">출석</span>→<span class="ch no">결석</span><span>· 결석이면 '보강 잡기', 빈 곳의 + 로 수업을 더할 수 있어요</span></div></div>
- <div class="card panel" style="margin-top:14px"><h2>예정된 보강·추가 수업</h2><p class="hint">시간표에 보라색 '보강'으로 표시돼요.</p><div class="mlist">${up.length?up.map(m=>`<div class="lrow"><span class="av" style="background:var(--mk-bg);color:var(--mk)">${esc(ini(stuName(m.sid)))}</span><span style="flex:1"><b>${esc(stuName(m.sid))}</b> · ${DAYS[dow(pd(m.date))]}요일 ${md(pd(m.date))} ${m.slot+1}교시 ${esc(D.slots[m.slot]||'')}<br><small class="hint">${m.from?md(pd(m.from.split('|')[0]))+' 결석 보강':'추가 수업'}</small></span><button class="ghost danger" data-act="mkdel" data-id="${m.id}">취소</button></div>`).join(''):'<span class="hint">예정된 보강이 없어요.</span>'}</div></div>`;
+ <div class="card panel" style="margin-top:14px"><h2>예정된 보강·추가 수업</h2><p class="hint">시간표에 보라색 '보강'으로 표시돼요.</p><div class="mlist">${up.length?up.map(m=>`<div class="lrow"><span class="av" style="background:var(--mk-bg);color:var(--mk)">${esc(ini(stuName(m.sid)))}</span><span style="flex:1"><b>${esc(stuName(m.sid))}</b> · ${DAYS[dow(pd(m.date))]}요일 ${md(pd(m.date))} ${m.slot+1}교시 ${esc(SL(monday(pd(m.date)))[m.slot]||'')}<br><small class="hint">${m.from?md(pd(m.from.split('|')[0]))+' 결석 보강':'추가 수업'}</small></span><button class="ghost danger" data-act="mkdel" data-id="${m.id}">취소</button></div>`).join(''):'<span class="hint">예정된 보강이 없어요.</span>'}</div></div>`;
 }
 function mkDlg(sid,from,preset){
  const base=pd(from?from.split('|')[0]:preset),f=from&&from.split('|');
@@ -596,6 +605,7 @@ document.addEventListener('click',e=>{
  else if(a==='schf'){schF=b.dataset.id;render()}
  else if(a==='selsch'){selSch=b.dataset.id;render()}
  else if(a==='evv')evDlg(b.dataset.id);
+ else if(a==='wktime')wkTimeDlg();
  else if(a==='evgrp'){const L=b.dataset.ids.split(',').map(i=>D.events.find(e=>e.id===i)).filter(Boolean);if(L.length)modal(`<h2>${esc(fmtR(L[0]))}</h2><div class="mlist">${L.map(e=>`<div class="lrow"><span class="kb ${kcls(e.kind)}"></span><span style="flex:1"><b>${esc(schName(e.sid))}</b> <small class="hint">${esc(e.title)}</small></span><button class="ghost" data-act="evv" data-id="${e.id}">수정</button></div>`).join('')}</div><div class="mbtn"><span></span><button class="pri" data-close>닫기</button></div>`)}
  else if(a==='evadd')evDlg(null);
  else if(a==='schload')ask('학교 학사일정을 불러올까요? 전에 불러온 학교 일정은 새것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.',loadSch,'불러오기');
