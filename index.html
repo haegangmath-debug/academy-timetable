@@ -188,10 +188,10 @@ textarea{resize:vertical}
 .cd.tod span{background:var(--pri);color:var(--on-pri);border-radius:8px;padding:1px 7px}
 .ev{position:relative;z-index:1;margin:1px 3px;border:0;border-radius:6px;font-size:12px;font-weight:700;text-align:left;padding:0 7px;height:24px;color:#fff;overflow:hidden;min-width:0}
 .ev span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:24px}
-.ev small{opacity:.85;font-weight:600;font-size:11px}.ev .tt{font-style:normal}
-.k-sem{background:#5b7bff}.k-mid{background:#f08c00}.k-fin{background:#e03131}.k-vac{background:#12b886}.k-etc{background:#868e96}
+.ev small{opacity:.85;font-weight:600;font-size:11px}.ev .evt{font-style:normal}
+.k-sem{background:#5b7bff}.k-mid{background:#f08c00}.k-fin{background:#e03131}.k-vac{background:#12b886}.k-etc{background:#868e96}.k-opn{background:#5b7bff}.ev.k-vac{background:light-dark(#c9f2e1,#0f4d3a);color:light-dark(#0b6b4b,#d3f9e8)}
 .ev.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.ev.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
-.arw{border-radius:0!important;padding:0 16px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}.arw.k-fin{background:light-dark(#ffd6d6,#6b1f1f);color:light-dark(#a51111,#ffe3e3)}.arw.k-mid{background:light-dark(#ffe2bd,#6b3d00);color:light-dark(#9a4a00,#fff0db)}
+.arw{border-radius:0!important;padding:0 16px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}.ev.k-fin{background:light-dark(#ffd6d6,#6b1f1f);color:light-dark(#a51111,#ffe3e3)}.ev.k-mid{background:light-dark(#ffe2bd,#6b3d00);color:light-dark(#9a4a00,#fff0db)}
 .arw.cl{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:7px}
 .arw.cr{clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);padding-right:7px}.arw.cl.cr{clip-path:none}
 .arw.k-sem{background:light-dark(#c9d3ff,#2b3a80);color:light-dark(#1d2f9e,#e3e8ff)}
@@ -202,7 +202,7 @@ textarea{resize:vertical}
 .pre{white-space:pre-wrap}
 .schrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .schrow .full{grid-column:1/3}
-@media(max-width:760px){.ev{font-size:11px;padding:0 4px}.ev small.gk,.ev small+.tt{display:none}.ev small{font-size:11px;opacity:1;font-weight:700}.cd{padding:3px 4px;font-size:12px}.arw{padding:0 10px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}.arw.cl{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%)}.arw.cr{clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}}
+@media(max-width:760px){.ev{font-size:11px;padding:0 4px}.ev small.gk,.ev small+.evt{display:none}.ev small{font-size:11px;opacity:1;font-weight:700}.cd{padding:3px 4px;font-size:12px}.arw{padding:0 10px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}.arw.cl{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%)}.arw.cr{clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:#171a21;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;max-width:90vw;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.hd h1{font-size:19px}.hd p,.sst{display:none}.wk{margin-left:0;width:100%;justify-content:space-between}.cols{grid-template-columns:minmax(0,1fr)}
@@ -381,7 +381,8 @@ function sylDlg(lec,edit){
 
 /* ---------- 학사일정 · 내신 ---------- */
 const KINDS={sem1:'1학기',sem2:'2학기',mid1:'1학기 중간고사',fin1:'1학기 기말고사',mid2:'2학기 중간고사',fin2:'2학기 기말고사',vac:'방학',etc:'행사·기타'};
-const kcls=k=>/^sem/.test(k)?'k-sem':/^mid/.test(k)?'k-mid':/^fin/.test(k)?'k-fin':k==='vac'?'k-vac':'k-etc';
+const kcls=k=>/^sem/.test(k)?'k-sem':/^mid/.test(k)?'k-mid':/^fin/.test(k)?'k-fin':k==='vac'?'k-vac':k==='opn'?'k-opn':'k-etc';
+const semMk=evs=>evs.flatMap(e=>{if(e.kind==='vac')return e.end?[{...e,end:''}]:[e];if(!/^sem/.test(e.kind))return[e];const n=e.kind==='sem1'?'1학기':'2학기',o=[{...e,kind:'opn',title:n+' 개학',end:''}];if(e.kind==='sem2'&&e.end&&!D.events.some(x=>x.sid===e.sid&&x.start===e.end&&/종업/.test(x.title)))o.push({...e,kind:'opn',title:'종업식',start:e.end,end:''});return o});
 let cm=new Date(new Date().getFullYear(),new Date().getMonth(),1),schF='',selSch=null;
 const schName=id=>(D.schools.find(s=>s.id===id)||{name:'(삭제된 학교)'}).name;
 const schShort=id=>schName(id).replace('고등학교','고').replace('중학교','중');
@@ -393,13 +394,13 @@ function calHTML(evs,arrow){
  for(let ws=start;ws<=end;ws=addD(ws,7)){
   const a=ymd(ws),b=ymd(addD(ws,6)),lanes=[],out=[];
   let wv=evs.filter(e=>e.start<=b&&(e.end||e.start)>=a);
-  if(!schF&&D.schools.length>1){const g=new Map();for(const e of wv){const k=e.kind+'|'+e.start+'|'+(e.end||'')+(e.kind==='etc'?'|'+e.title:'');if(!g.has(k))g.set(k,[]);g.get(k).push(e)}wv=[...g.values()].map(L=>L.length<2?L[0]:{...L[0],grp:L})}
+  if(!schF&&D.schools.length>1){const g=new Map();for(const e of wv){const k=e.kind+'|'+e.start+'|'+(e.end||'')+(/^(etc|opn|vac)$/.test(e.kind)?'|'+e.title:'');if(!g.has(k))g.set(k,[]);g.get(k).push(e)}wv=[...g.values()].map(L=>L.length<2?L[0]:{...L[0],grp:L})}
   wv.sort((x,z)=>x.start.localeCompare(z.start)||(z.end||z.start).localeCompare(x.end||x.start)).forEach(e=>{
    const E=e.end||e.start,s0=e.start<a?0:dow(pd(e.start)),e0=E>b?6:dow(pd(E));let L=0;
    while((lanes[L]||[]).some(([p,q])=>!(e0<p||s0>q)))L++;(lanes[L]=lanes[L]||[]).push([s0,e0]);out.push({e,s0,e0,L,cl:e.start<a,cr:E>b})});
   h+=`<div class="cw" style="--lanes:${lanes.length}">`;
   for(let i=0;i<7;i++){const d=addD(ws,i),ds=ymd(d);h+=`<div class="cd ${d.getMonth()!==m?'out':''} ${ds===today?'tod':''}" style="grid-column:${i+1}" ${arrow?'':`data-act="evday" data-date="${ds}"`}><span>${d.getDate()}</span></div>`}
-  out.forEach(o=>{const G=o.e.grp;h+=G?`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evgrp" data-ids="${G.map(x=>x.id).join(',')}" title="${esc(G.map(x=>schName(x.sid)+' · '+x.title).join('\n')+'\n'+fmtR(o.e))}"><span>${esc(G.map(x=>schShort(x.sid)).join('·'))} <small class="gk">${esc(o.e.kind==='etc'?o.e.title:KINDS[o.e.kind])}</small></span></button>`:`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evv" data-id="${o.e.id}" title="${esc(schName(o.e.sid)+' · '+o.e.title+' · '+fmtR(o.e))}"><span>${D.schools.length>1&&!schF?`<small>${esc(schShort(o.e.sid))}</small> `:''}<i class="tt">${esc(o.e.title)}</i></span></button>`});
+  out.forEach(o=>{const G=o.e.grp;h+=G?`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evgrp" data-ids="${G.map(x=>x.id).join(',')}" title="${esc(G.map(x=>schName(x.sid)+' · '+x.title).join('\n')+'\n'+fmtR(o.e))}"><span>${esc(G.map(x=>schShort(x.sid)).join('·'))} <small class="gk">${esc(/^(etc|opn|vac)$/.test(o.e.kind)?o.e.title:KINDS[o.e.kind])}</small></span></button>`:`<button class="ev ${kcls(o.e.kind)} ${arrow?'arw':''} ${o.cl?'cl':''} ${o.cr?'cr':''}" style="grid-column:${o.s0+1}/${o.e0+2};grid-row:${o.L+2}" data-act="evv" data-id="${o.e.id}" title="${esc(schName(o.e.sid)+' · '+o.e.title+' · '+fmtR(o.e))}"><span>${D.schools.length>1&&!schF?`<small>${esc(schShort(o.e.sid))}</small> `:''}<i class="evt">${esc(o.e.title)}</i></span></button>`});
   h+='</div>';
  }
  return h+'</div>';
@@ -411,16 +412,16 @@ function rCal(){
  if(!D.schools.length)return noSchools();
  const evs=D.events.filter(e=>!schF||e.sid===schF),y=cm.getFullYear(),m=cm.getMonth(),ms=ymd(new Date(y,m,1)),me=ymd(new Date(y,m+1,0));
  const list=evs.filter(e=>e.start<=me&&(e.end||e.start)>=ms).sort((a,b)=>a.start.localeCompare(b.start));
- return `<div class="card panel">${monthBar()}${schChips()}${calHTML(evs,false)}<div class="legend"><span class="kb k-sem"></span>학기<span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span class="kb k-vac"></span>방학<span class="kb k-etc"></span>행사·기타<span>· 날짜를 누르면 일정을 추가할 수 있어요</span></div></div>
+ return `<div class="card panel">${monthBar()}${schChips()}${calHTML(semMk(evs),false)}<div class="legend"><span class="kb k-opn"></span>개학·종업<span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span class="kb k-vac"></span>방학<span class="kb k-etc"></span>행사·기타<span>· 날짜를 누르면 일정을 추가할 수 있어요</span></div></div>
  <div class="card panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>${m+1}월 일정 ${list.length}개</h2><span class="row" style="gap:6px"><button class="ghost" data-act="schload" title="학교 홈페이지·교육청 학사일정을 한 번에 넣어요">학교 일정 불러오기</button><button class="pri" data-act="evadd">+ 일정 추가</button></span></div>${D.schEvVer?`<p class="hint" style="margin:0 0 6px">학교 일정: ${esc(D.schEvVer)} 기준</p>`:''}<div class="mlist">${list.map(e=>`<div class="lrow"><span class="kb ${kcls(e.kind)}"></span><span style="flex:1"><b>${esc(e.title)}</b> <small class="hint">${esc(schName(e.sid))}</small><br><small class="hint">${fmtR(e)}${e.src?' · '+esc(e.src):''}</small></span><button class="ghost" data-act="evv" data-id="${e.id}">수정</button></div>`).join('')||'<p class="hint">이 달에는 일정이 없어요.</p>'}</div></div>`;
 }
 function rExam(){
  if(!D.schools.length)return noSchools();
- const evs=D.events.filter(e=>(schF?/^(sem|mid|fin)/:/^(mid|fin)/).test(e.kind)&&(!schF||e.sid===schF));
+ const evs=D.events.filter(e=>/^(mid|fin)/.test(e.kind)&&(!schF||e.sid===schF));
  const s=D.schools.find(x=>x.id===selSch)||D.schools[0],order=['mid1','fin1','mid2','fin2'];
  const ex=D.exams.filter(x=>x.sid===s.id).sort((a,b)=>order.indexOf(a.term)-order.indexOf(b.term)||String(a.grade).localeCompare(String(b.grade)));
  const per=(t,g)=>{let L=D.events.filter(v=>v.sid===s.id&&v.kind===t).sort((a,b)=>b.start.localeCompare(a.start));const d=String(g||'').replace(/\D/g,''),gm=v=>(v.title.match(/\(([\d·,\s]+)학년/)||[])[1];if(d){const m=L.filter(v=>(gm(v)||'').includes(d));L=m.length?m:L.filter(v=>!gm(v)).concat(L)}const e=L[0];return e?fmtR(e):'기간 미정'};
- return `<div class="card panel">${monthBar()}${schChips()}${calHTML(evs,true)}<div class="legend"><span class="kb k-sem"></span>학기<span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span>· ${schF?'':'학기 화살표는 학교를 하나 고르면 보여요 · '}기간은 학사일정 탭에서 고칠 수 있어요</span></div></div>
+ return `<div class="card panel">${monthBar()}${schChips()}${calHTML(evs,true)}<div class="legend"><span class="kb k-mid"></span>중간고사<span class="kb k-fin"></span>기말고사<span>· 기간은 학사일정 탭에서 고칠 수 있어요</span></div></div>
  <div class="card panel"><h2>학교별 수학 시험범위·교과서</h2><p class="hint">학교를 누르면 그 학교의 시험범위와 교과서가 보여요.</p><div class="schips">${D.schools.map(x=>`<button class="sc ${x.id===s.id?'on':''}" data-act="selsch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:4px 0 0;font-size:20px">${esc(s.name)}</h3><p class="hint" style="margin:2px 0 0">${esc([s.region,s.grades].filter(Boolean).join(' · '))}${s.home?`${s.region||s.grades?' · ':''}<a href="${esc(s.home)}" target="_blank" rel="noopener">학교 홈페이지</a>`:''}</p></div><button class="btn" data-act="exadd" data-id="${s.id}">+ 시험범위 추가</button></div>
  <div class="books"><b>수학 교과서</b><span class="pre">${s.books?esc(s.books):'<span class="hint">아직 없음 · 설정의 학교에서 넣을 수 있어요</span>'}</span></div>
