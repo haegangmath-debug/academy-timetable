@@ -332,11 +332,12 @@ function rTT(){
 function cellPop(el,d,s){
  const T=TT(),key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
  const draw=()=>{const c=T[key];
-  pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(SL()[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}
+  pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(SL()[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}${D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<button class="lo mkx" data-mx="${m.id}"><span class="dot" style="background:var(--mk)"></span>${esc(stuName(m.sid))} 보강 취소</button>`).join('')}
   ${c&&c.st.length?`<button class="smsb" data-act="sms" data-sids="${c.st.join(',')}" data-k="${date}|${s}" data-cls="1">✉ 수강생 ${c.st.length}명에게 문자</button>`:''}
   ${c?`<div class="psec"><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label></div>
   <details class="psec" ${c.st.length?'':'open'}><summary>수강생 ${c.st.length}명</summary><div class="pick">${D.students.map(x=>`<label class="pk ${c.st.includes(x.id)?'on':''}"><input type="checkbox" value="${x.id}" ${c.st.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')||'<span class="hint">학생 리스트에서 학생을 먼저 추가하세요.</span>'}</div></details>`:''}`;
-  pop.querySelectorAll('.lo').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
+  pop.querySelectorAll('.mkx').forEach(b=>b.onclick=()=>{D.makeups=D.makeups.filter(m=>m.id!==b.dataset.mx);closePop();save();toast('보강을 취소했어요')});
+  pop.querySelectorAll('.lo:not(.mkx)').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
    if(i===-2)return;
    if(i===-1){const go=()=>{delete T[key];closePop();save()};c.st.length?ask(`${DAYS[d]}요일 ${s+1}교시 수업을 비울까요? 수강생 ${c.st.length}명 배정도 함께 빠져요.`,go,'비우기'):go();return}
    if(c){c.lec=D.lectures[i];save();closePop()}else{T[key]={lec:D.lectures[i],st:[]};save();draw();toast('수업을 정했어요. 아래에서 수강생을 고를 수 있어요')}});
@@ -897,6 +898,7 @@ async function sync(force){
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',e=>{
  if(Date.now()-lpAt<700&&e.target.closest('.ch[data-sid],.ch[data-mid]')){e.preventDefault();return}
+ {const mc=e.target.closest('.ch[data-mid]');if(mc&&!pop.contains(mc)){e.preventDefault();if(!pop.hidden&&popAnchor===mc){closePop();return}closePop();chipPop(mc);return}}
  if(e.target.id==='modal'||e.target.closest('[data-close]'))return closeM();
  if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#modal')){const same=popAnchor&&popAnchor.contains(e.target);closePop();if(same)return}
  const b=e.target.closest('[data-act]');if(!b||b.matches('input,select,textarea'))return;
