@@ -145,8 +145,9 @@ textarea{resize:vertical}
 .danger{color:var(--no)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
-.srow{display:grid;grid-template-columns:38px minmax(90px,150px) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:38px minmax(90px,150px) minmax(0,1fr) 40px 40px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .srow .av{width:38px;height:38px;border-radius:12px;font-size:15px}
+.phs{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.phs .f{margin:0}.sq.sms{color:var(--pri)}.smsgo{text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}.mkb.sms{color:var(--pri)}.smsb{display:block;width:100%;margin:6px 0 2px;padding:9px 12px;border:1px dashed var(--pri);border-radius:12px;background:transparent;color:var(--pri);font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .nmi{border:0;background:transparent;font-weight:700;font-size:16px;padding:6px 4px;min-height:40px}
 .nmi:hover,.nmi:focus{background:var(--soft)}
 .fld{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 36px 7px 10px;min-height:44px;text-align:left;position:relative;width:100%}
@@ -234,7 +235,7 @@ textarea{resize:vertical}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:#171a21;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;max-width:90vw;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.hd h1{font-size:19px}.hd p,.sst{display:none}.wk{margin-left:0;width:100%;justify-content:space-between}.cols{grid-template-columns:minmax(0,1fr)}
- .srow{grid-template-columns:38px minmax(0,1fr) 40px}.srow .fld{grid-column:1/-1}.opts{grid-column:1/-1}
+ .srow{grid-template-columns:38px minmax(0,1fr) 40px 40px}.srow .fld{grid-column:1/-1}.opts{grid-column:1/-1}.phs{grid-column:1/-1;order:6}.srow .opts{order:7}.srow .fld{order:5}
  .tt{grid-template-columns:58px repeat(var(--n),minmax(124px,1fr))}.at{grid-template-columns:84px repeat(var(--n),minmax(118px,1fr))}.sn .av{display:none}
  #modal{align-items:flex-end;padding:0}.box{border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -318,6 +319,7 @@ function cellPop(el,d,s){
  const key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
  const draw=()=>{const c=D.tt[key];
   pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(SL()[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}
+  ${c&&c.st.length?`<button class="smsb" data-act="sms" data-sids="${c.st.join(',')}" data-k="${date}|${s}" data-cls="1">✉ 수강생 ${c.st.length}명에게 문자</button>`:''}
   ${c?`<div class="psec"><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label></div>
   <details class="psec" ${c.st.length?'':'open'}><summary>수강생 ${c.st.length}명</summary><div class="pick">${D.students.map(x=>`<label class="pk ${c.st.includes(x.id)?'on':''}"><input type="checkbox" value="${x.id}" ${c.st.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')||'<span class="hint">학생 리스트에서 학생을 먼저 추가하세요.</span>'}</div></details>`:''}`;
   pop.querySelectorAll('.lo').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
@@ -513,6 +515,7 @@ function rAtt(){
    D.slots.forEach((sl,s)=>{const c=D.tt[d+'|'+s];if(!c||!c.st.includes(st.id))return;
     const k=date+'|'+s+'|'+st.id,a=D.att[k],mk=D.makeups.find(m=>m.from===k);
     h+=`<button class="ap ${a==='P'?'ok':a==='A'?'no':lc(c.lec)}" data-act="mark" data-k="${k}" title="${esc(c.lec)}">${a?'':'<span class="sw"></span>'}${s+1}교시 ${esc(c.lec.length>7?c.lec.slice(0,7)+'…':c.lec)}<i>${a==='P'?'출석':a==='A'?'결석':''}</i></button>`;
+    if(a==='A')h+=`<button class="mkb sms" data-act="sms" data-sids="${st.id}" data-k="${date}|${s}" title="결석 문자 보내기">✉ 결석 문자</button>`;
     if(a==='A')h+=mk?`<button class="mkb" data-act="mkdel" data-id="${mk.id}" title="눌러서 보강 취소">→ ${DAYS[dow(pd(mk.date))]} ${md(pd(mk.date))} ${mk.slot+1}교시 보강</button>`:`<button class="mkb" data-act="mkup" data-sid="${st.id}" data-k="${k}">+ 보강 잡기</button>`;
    });
    D.makeups.filter(m=>m.sid===st.id&&m.date===date).forEach(m=>{const a=D.att['mk|'+m.id];h+=`<button class="ap ${a==='P'?'ok':a==='A'?'no':'mk'}" data-act="mark" data-k="mk|${m.id}">${m.slot+1}교시 보강<i>${a==='P'?'출석':a==='A'?'결석':''}</i></button>`});
@@ -629,7 +632,7 @@ function rCon(){
  ${st?`<label class="f">${esc(st.name)} 학부모 번호 <small class="hint">여러 개면 쉼표로</small><input value="${esc(st.ph||'')}" data-act="cph" data-id="${st.id}" inputmode="tel" placeholder="010-0000-0000"></label>`:''}
  <h2 style="margin-top:6px">${st?esc(st.name)+' 연락 기록 '+list.length+'건':'최근 연락'}</h2>
  ${list.map(c=>`<div class="cr"><span class="cb ${c.ch} ${c.dir||''}">${cLabel(c)}</span><div><small class="hint">${fmtT(c.t)}${st?'':' · <b>'+esc(stuName(c.sid))+'</b>'}${c.dur?' · '+durS(c.dur):''}</small>${c.body?`<p class="cbody">${esc(c.body)}</p>`:''}</div><button class="sq danger" data-act="cdel" data-id="${c.id}" aria-label="기록 삭제">×</button></div>`).join('')||'<p class="hint">아직 연락 기록이 없어요. 위 버튼으로 적거나 문자·통화 백업을 가져오세요.</p>'}</div>
- <div><div class="card panel"><h2>문자 문구</h2><p class="hint">${st?esc(st.name)+' 학생 이름으로 채워서 복사해요.':'왼쪽에서 학생을 고르면 이름이 채워져요.'}</p>${D.tpl.map((x,i)=>`<div class="tp"><div class="row" style="justify-content:space-between"><b>${esc(x.n)}</b><button class="btn" data-act="tcopy" data-i="${i}">복사</button></div><p>${esc(fillT(x.t,st))}</p></div>`).join('')}<button class="ghost" data-act="tedit" style="padding:0">문구 편집</button></div>
+ <div><div class="card panel"><h2>문자 문구</h2><p class="hint">${st?esc(st.name)+' 학생 이름으로 채워서 복사해요.':'왼쪽에서 학생을 고르면 이름이 채워져요.'}</p>${D.tpl.map((x,i)=>`<div class="tp"><div class="row" style="justify-content:space-between"><b>${esc(x.n)}</b>${st?`<span class="row" style="gap:6px"><button class="btn" data-act="sms" data-sids="${st.id}" data-ti="${i}">문자 보내기</button><button class="btn" data-act="tcopy" data-i="${i}">복사</button></span>`:`<button class="btn" data-act="tcopy" data-i="${i}">복사</button>`}</div><p>${esc(fillT(x.t,st))}</p></div>`).join('')}<button class="ghost" data-act="tedit" style="padding:0">문구 편집</button></div>
  <div class="card panel"><h2>문자·통화 기록 가져오기</h2><p class="hint">갤럭시에서 백업한 XML 파일을 올리면, 학부모 번호로 등록된 연락만 학생별로 들어가요. 이미 가져온 건 다시 들어가지 않아요.</p>
  <ol class="hint" style="padding-left:20px;margin:0 0 12px"><li>Play 스토어에서 'SMS Backup &amp; Restore' 설치</li><li>백업 만들기 → 메시지와 통화 기록 선택 (사진 문자는 빼면 빨라요)</li><li>저장된 sms-….xml, calls-….xml 파일을 아래에서 선택</li></ol>
  <label class="pri pdfup" style="color:var(--on-pri)"><input type="file" accept=".xml,text/xml" multiple data-act="cimp" hidden>XML 파일 올리기</label><p class="hint" style="margin:10px 0 0">학부모 번호 등록 ${reg}/${D.students.length}명</p>
@@ -701,12 +704,46 @@ function rToday(){
  </div>`;
 }
 
+
+/* ---------- 문자 ---------- */
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const smsHref=(nums,body)=>{nums=nums.map(normP).filter(x=>x.length>=9);const q=encodeURIComponent(body||'');if(isIOS())return nums.length>1?`sms://open?addresses=${nums.join(',')}&body=${q}`:`sms:${nums[0]||''}&body=${q}`;return `sms:${nums.join(',')}?body=${q}`};
+const dLbl=ds=>{const d=pd(ds);return md(d)+'('+DAYS[dow(d)]+')'};
+const phs=v=>String(v||'').split(/[,/]+/).map(normP).filter(x=>x.length>=9);
+function smsDlg(sids,ctx){
+ sids=sids.filter(id=>D.students.some(s=>s.id===id));if(!sids.length)return;
+ const T=[...D.tpl,{n:'직접 쓰기',t:''}],st=sids.map(id=>D.students.find(s=>s.id===id));
+ const pick=re=>{const i=D.tpl.findIndex(x=>re.test(x.n));return i<0?T.length-1:i};
+ let who=M.smsWho||'p',ti=ctx&&ctx.ti!=null?ctx.ti:ctx&&ctx.kind==='abs'?pick(ctx.mk?/보강/:/결석/):ctx&&ctx.kind==='cls'?pick(/숙제|과제/):T.length-1;
+ const vars=s=>{const v={'학원':acad(),'학생':s.name,'이름':s.name,'날짜':'','교시':'','수업':'','과제':'','숙제':'','보강':''};if(ctx&&ctx.date){v['날짜']=dLbl(ctx.date);v['교시']=(ctx.slot+1)+'교시';const c=D.tt[dow(pd(ctx.date))+'|'+ctx.slot];v['수업']=c?c.lec:'';v['과제']=v['숙제']=D.hw[ctx.date+'|'+ctx.slot]||''}const mk=ctx&&ctx.kind==='abs'&&D.makeups.find(m=>m.from===ctx.date+'|'+ctx.slot+'|'+s.id);if(mk)v['보강']=dLbl(mk.date)+' '+(mk.slot+1)+'교시 ('+(SL(monday(pd(mk.date)))[mk.slot]||'')+')';return v};
+ const fill=(t,s)=>t.replace(/\{([^{}]+)\}/g,(m,k)=>{const v=vars(s)[k];return v===undefined?m:v});
+ const nums=s=>who==='s'?phs(s.phone):who==='p'?phs(s.ph):[...phs(s.ph),...phs(s.phone)];
+ modal(`<h2>문자 보내기</h2><p class="hint" style="margin-top:0">휴대폰에서 '보내기'를 누르면 문자 앱이 열려요. 내용을 확인하고 직접 보내면 이 휴대폰 번호로 나가요.</p>
+ <label class="f">받는 사람<select id="sW"><option value="p">학부모</option><option value="s">학생</option><option value="b">학부모와 학생 둘 다</option></select></label>
+ <label class="f">문구<select id="sT">${T.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select></label>
+ <label class="f">내용 <small class="hint">{학생} {날짜} {수업} {숙제} {보강} 은 학생마다 채워져요</small><textarea id="sB" rows="4"></textarea></label>
+ <div class="row" style="gap:6px;margin:-4px 0 8px"><button class="ghost" id="sSave">이 문구 저장</button><button class="ghost" id="sCopy">내용 복사</button></div>
+ <div id="sL" class="mlist"></div>
+ <div class="mbtn"><span></span><button class="ghost" data-close>닫기</button></div>`,b=>{
+  const W=b.querySelector('#sW'),S=b.querySelector('#sT'),B=b.querySelector('#sB'),L=b.querySelector('#sL');W.value=who;S.value=ti;B.value=fill(T[ti].t,st.length===1?st[0]:{name:'{학생}'});if(st.length>1)B.value=T[ti].t;
+  const draw=()=>{const tx=B.value,per=st.length>1&&/\{(학생|이름|숙제|과제|보강)\}/.test(tx);
+   const rows=st.map(s=>{const n=nums(s),body=fill(tx,s);return `<div class="lrow"><span class="av">${esc(ini(s.name))}</span><span style="flex:1;min-width:0"><b>${esc(s.name)}</b> <small class="hint">${n.length?esc(n.join(', ')):'번호 없음 · 학생 리스트에서 넣어 주세요'}</small>${per?`<br><small class="hint" style="white-space:pre-wrap">${esc(body)}</small>`:''}</span>${n.length?`<a class="pri smsgo" href="${esc(smsHref(n,body))}">보내기</a>`:''}</div>`});
+   const all=st.flatMap(nums);
+   L.innerHTML=rows.join('')+(st.length>1&&!per&&all.length>1?`<div class="lrow"><span style="flex:1"><b>${all.length}개 번호로 한 번에</b><br><small class="hint">단체 문자로 열려요. 답장이 모두에게 보일 수 있어요.</small></span><a class="pri smsgo" href="${esc(smsHref(all,tx))}">한 번에 보내기</a></div>`:'')};
+  W.onchange=()=>{who=W.value;M.smsWho=who;persist();draw()};
+  S.onchange=()=>{ti=+S.value;B.value=st.length===1?fill(T[ti].t,st[0]):T[ti].t;draw()};
+  B.oninput=draw;
+  b.querySelector('#sSave').onclick=()=>{let t=B.value;if(st.length===1)t=t.split(st[0].name).join('{학생}');if(ti<D.tpl.length){D.tpl[ti].t=t}else{D.tpl.push({n:'새 문구',t});ti=D.tpl.length-1}D.updatedAt=Date.now();M.dirty=true;persist();toast('문구를 저장했어요')};
+  b.querySelector('#sCopy').onclick=()=>copyTxt(st.length===1?fill(B.value,st[0]):B.value,'내용을 복사했어요');
+  draw()});
+}
+
 /* ---------- 학생 리스트 ---------- */
 function rStu(){
  const list=D.students.filter(s=>!stuQ||s.name.includes(stuQ));
  const mine=id=>Object.entries(D.tt).filter(([k,c])=>c.st.includes(id)).sort(([a],[b])=>a.localeCompare(b));
- return `<div class="cols"><div class="card panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div><h2>학생 리스트</h2><p class="hint" style="margin:0">전체 ${D.students.length}명 · 이름 옆 칸을 누르면 들을 수업을 고를 수 있어요</p></div><input type="search" id="stuQ" placeholder="이름 검색" value="${esc(stuQ)}" style="max-width:200px"></div>
- ${list.map(s=>{const m=mine(s.id),o=openStu===s.id;return `<div class="srow"><span class="av">${esc(ini(s.name))}</span><input class="nmi" value="${esc(s.name)}" data-act="stuname" data-id="${s.id}" aria-label="학생 이름"><button class="fld" data-act="stuopen" data-id="${s.id}" aria-expanded="${o}">${m.length?m.map(([k,c])=>{const[d,sl]=k.split('|');return `<span class="tag ${lc(c.lec)}"><small>${DAYS[d]}${+sl+1}</small>${esc(c.lec)}</span>`}).join(''):'<em>듣는 수업 고르기</em>'}</button><button class="sq danger" data-act="studel" data-id="${s.id}" aria-label="학생 삭제">×</button>${o?optsHTML(s.id):''}</div>`}).join('')||'<p class="hint">학생이 없어요. 학생 추가 칸에서 넣어 주세요.</p>'}</div>
+ return `<div class="cols"><div class="card panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div><h2>학생 리스트</h2><p class="hint" style="margin:0">전체 ${D.students.length}명 · 이름 옆 칸을 누르면 들을 수업과 전화번호를 넣을 수 있어요 · ✉ 문자</p></div><input type="search" id="stuQ" placeholder="이름 검색" value="${esc(stuQ)}" style="max-width:200px"></div>
+ ${list.map(s=>{const m=mine(s.id),o=openStu===s.id;return `<div class="srow"><span class="av">${esc(ini(s.name))}</span><input class="nmi" value="${esc(s.name)}" data-act="stuname" data-id="${s.id}" aria-label="학생 이름"><button class="fld" data-act="stuopen" data-id="${s.id}" aria-expanded="${o}">${m.length?m.map(([k,c])=>{const[d,sl]=k.split('|');return `<span class="tag ${lc(c.lec)}"><small>${DAYS[d]}${+sl+1}</small>${esc(c.lec)}</span>`}).join(''):'<em>듣는 수업 고르기</em>'}</button><button class="sq sms" data-act="sms" data-sids="${s.id}" aria-label="${esc(s.name)}에게 문자" title="문자 보내기${s.ph||s.phone?'':' · 번호는 수업 칸을 눌러 넣어요'}">✉</button><button class="sq danger" data-act="studel" data-id="${s.id}" aria-label="학생 삭제">×</button>${o?`<div class="phs"><label class="f">학부모 번호<input type="tel" inputmode="tel" value="${esc(s.ph||'')}" data-act="stuph" data-id="${s.id}" data-f="ph" placeholder="여러 개면 쉼표로"></label><label class="f">학생 번호<input type="tel" inputmode="tel" value="${esc(s.phone||'')}" data-act="stuph" data-id="${s.id}" data-f="phone" placeholder="010-0000-0000"></label></div>`+optsHTML(s.id):''}</div>`}).join('')||'<p class="hint">학생이 없어요. 학생 추가 칸에서 넣어 주세요.</p>'}</div>
  <div class="card panel"><h2>학생 추가</h2><p class="hint">여러 명은 쉼표나 줄바꿈으로 나눠 한 번에 넣을 수 있어요.</p><textarea id="newStu" rows="4" placeholder="김민준, 이서연"></textarea><button class="pri" data-act="stuadd" style="margin-top:10px;width:100%">추가</button></div></div>`;
 }
 function optsHTML(id){
@@ -813,6 +850,7 @@ document.addEventListener('click',e=>{
  else if(a==='mark'){const k=b.dataset.k,cur=D.att[k],nx=cur===undefined?'P':cur==='P'?'A':undefined;if(nx)D.att[k]=nx;else delete D.att[k];
   if(nx!=='A')D.makeups=D.makeups.filter(x=>x.from!==k);save()}
  else if(a==='mkup')mkDlg(b.dataset.sid,b.dataset.k);
+ else if(a==='sms'){closePop();const k=(b.dataset.k||'').split('|');smsDlg(b.dataset.sids.split(','),k[0]?{kind:b.dataset.cls?'cls':'abs',date:k[0],slot:+k[1],mk:b.dataset.cls?0:D.makeups.some(m=>m.from===b.dataset.k+'|'+b.dataset.sids)}:b.dataset.ti!=null?{ti:+b.dataset.ti}:null)}
  else if(a==='gadd')gDlg(null);
  else if(a==='cadd')cDlg(b.dataset.ch);
  else if(a==='cdel')ask('이 연락 기록을 지울까요?',()=>{D.contacts=D.contacts.filter(x=>x.id!==b.dataset.id);save()},'삭제');
@@ -844,7 +882,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target,a=t.dataset.act;if(!a)return;const i=+t.dataset.i,v=t.value.trim();
- if(a==='stuname'){const s=D.students.find(x=>x.id===t.dataset.id);if(s&&v){s.name=v;save()}}
+ if(a==='stuph'){const s=D.students.find(x=>x.id===t.dataset.id);if(s){s[t.dataset.f]=v;save()}}
+ else if(a==='stuname'){const s=D.students.find(x=>x.id===t.dataset.id);if(s&&v){s.name=v;save()}}
  else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;Object.values(D.tt).forEach(c=>{if(c.lec===old)c.lec=v});D.grades.forEach(g=>{if(g.lec===old)g.lec=v});for(const o of[D.syl,D.sylPdf])if(o[old]!==undefined&&o[v]===undefined){o[v]=o[old];delete o[old]}save()}
  else if(a==='sch'){const sc=D.schools.find(x=>x.id===t.dataset.id);if(sc){if(t.dataset.f==='name'&&!v)return render();sc[t.dataset.f]=v;save()}}
  else if(a==='slot'){if(v){D.slots[i]=v;save()}}
