@@ -37,6 +37,8 @@ button{cursor:pointer}
 .seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:2px;overflow-x:auto;max-width:100%}
 .seg a{padding:9px 18px;border-radius:11px;text-decoration:none;color:var(--mute);font-weight:600;white-space:nowrap;font-size:15px}
 .seg a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.seg a{flex:none}.seg{scrollbar-width:none;-webkit-overflow-scrolling:touch}.seg::-webkit-scrollbar{display:none}
+@media(max-width:760px){.seg{display:flex;width:100%}.seg a{padding:8px 12px;font-size:14px}}
 .wk{display:flex;align-items:center;gap:6px;margin-left:auto}
 .wk b{font-size:16px;margin:0 6px;white-space:nowrap}
 .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px}
@@ -768,7 +770,7 @@ const TABS={today:rToday,timetable:rTT,attendance:rAtt,grades:rGrade,fees:rFee,c
 function tab(){const t=location.hash.slice(1);return TABS[t]?t:'today'}
 function render(){
  const t=tab(),n=days().length;$('#main').innerHTML=TABS[t]();
- document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t));{const nv=$('#nav'),ca=nv&&nv.querySelector('a[aria-current]');if(ca&&nv.scrollWidth>nv.clientWidth){const l=ca.offsetLeft-nv.offsetLeft,r=l+ca.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-8;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+8}}
  $('#ttl').textContent=D.title||'학원 시간표';$('#logo').textContent=(D.title||'학').trim()[0];
  $('#sub').textContent=wk.getFullYear()+'년 '+md(wk)+' – '+md(addD(wk,n-1))+' 주간';
  $('#wkbar').innerHTML=(t==='timetable'||t==='attendance')?`<button class="ib" data-act="wk" data-n="-1" aria-label="지난 주">‹</button><b>${md(wk)} – ${md(addD(wk,n-1))}</b><button class="ib" data-act="wk" data-n="1" aria-label="다음 주">›</button>${ymd(wk)!==ymd(monday(new Date()))?'<button class="tbtn" data-act="wk" data-n="0">이번 주</button>':''}`:'';
