@@ -242,6 +242,13 @@ textarea{resize:vertical}
  #modal{align-items:flex-end;padding:0}.box{border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .wkttb{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:0 0 10px;border-radius:12px;font-size:13px;color:var(--mute);border:1px dashed rgba(127,127,127,.35)}.wkttb.on{border:1.5px solid #e8a33d;background:rgba(232,163,61,.12);color:inherit}.wkttb .btn{white-space:nowrap}.wkopt{display:flex;flex-direction:column;gap:8px;margin:12px 0}.wkopt button{width:100%;padding:12px}
+.ch[data-sid],.ch[data-mid]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ch.hm::after{content:'보강';font-size:10px;font-weight:700;color:var(--mk);margin-left:2px}.cmenu .lo{width:100%}
+#printArea{display:none}.wkbtns{display:flex;gap:6px;flex-wrap:wrap}
+@media print{@page{size:A4 landscape;margin:10mm}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block;color:#000;background:#fff;font-size:10.5px}
+#printArea h1{font-size:18px;margin:0 0 8px}#printArea .pw{break-inside:avoid;margin:0 0 10px}#printArea h3{font-size:13px;margin:0 0 4px}#printArea h3 small{font-weight:400;color:#a35b00}
+#printArea table{width:100%;border-collapse:collapse;table-layout:fixed}#printArea th,#printArea td{border:1px solid #888;padding:3px 4px;vertical-align:top;text-align:left}#printArea thead th{background:#eee;text-align:center}
+#printArea .pt{width:68px;background:#f5f5f5}#printArea .pt small{display:block;font-weight:400;font-size:9px}#printArea .out{background:#f0f0f0;color:#aaa}#printArea .pn{margin-top:2px}#printArea .pa{text-decoration:line-through;color:#b00}#printArea .pm{color:#5b2fc9;font-weight:700;margin-top:2px}#printArea .ph2{color:#555;font-size:9.5px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <div class="wrap">
 <header class="hd"><div class="logo" id="logo">학</div><div class="grow"><h1 id="ttl">학원 시간표</h1><p id="sub"></p></div>
@@ -310,17 +317,17 @@ const dayHead=d=>{const dt=addD(wk,d),t=ymd(dt)===ymd(new Date());return `<div c
 /* ---------- 시간표 ---------- */
 function cellHTML(d,s){
  const key=d+'|'+s,c=TT()[key],date=ymd(addD(wk,d)),k=date+'|'+s;
- const mkc=D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<span class="ch mk">${esc(stuName(m.sid))}<b>보강</b></span>`).join('');
+ const mkc=D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<span class="ch mk" data-mid="${m.id}" title="오른쪽 클릭: 보강 메뉴">${esc(stuName(m.sid))}<b>보강</b></span>`).join('');
  if(!c)return `<div class="cell"><button class="blk empty" data-act="cell" data-d="${d}" data-s="${s}"><span>+ 수업 선택</span>${mkc?`<span class="chs">${mkc}</span>`:''}</button></div>`;
- const chips=c.st.map(id=>{const a=D.att[k+'|'+id];return `<span class="ch ${a==='P'?'ok':a==='A'?'no':''}">${esc(stuName(id))}</span>`}).join('');
+ const chips=c.st.map(id=>{const a=D.att[k+'|'+id],hm=a==='A'&&D.makeups.some(m=>m.from===k+'|'+id);return `<span class="ch ${a==='P'?'ok':a==='A'?'no':''}${hm?' hm':''}" data-sid="${id}" data-k="${k}" title="오른쪽 클릭: 출석·결석·보강">${esc(stuName(id))}</span>`}).join('');
  return `<div class="cell"><button class="blk hs ${lc(c.lec)}" data-act="cell" data-d="${d}" data-s="${s}"><span class="ln"><span>${esc(c.lec)}</span>${D.test[k]?'<span class="tb">테스트</span>':''}</span><span class="cnt">${c.st.length}명</span>${chips||mkc?`<span class="chs">${chips}${mkc}</span>`:''}${D.hw[k]?`<span class="hw">과제 · ${esc(D.hw[k])}</span>`:''}</button><button class="sylb ${lc(c.lec)} ${hasSyl(c.lec)?'':'none'}" data-act="sylv" data-d="${d}" data-s="${s}" aria-label="${esc(c.lec)} 강의계획서 보기">계획서</button></div>`;
 }
 function rTT(){
  const ds=days(),ow2=wkT(),last=addD(wk,ds.length-1);
- let h=`<div class="wkttb ${ow2?'on':''}">${ow2?`<span><b>${md(wk)} ~ ${md(last)} 주는 따로 입력한 시간표예요.</b> 여기서 고친 내용은 이 주에만 적용돼요.</span><button class="btn" data-act="wktt" data-m="reset">기본 시간표로 되돌리기</button>`:`<span>기본 시간표예요. 고치면 모든 주에 적용돼요.</span><button class="btn" data-act="wktt">이 주만 새로 적용</button>`}</div><div class="card board"><div class="tt" style="--n:${ds.length}"><div class="tm" style="border:0"></div>${ds.map(dayHead).join('')}`;
+ let h=`<div class="wkttb ${ow2?'on':''}">${ow2?`<span><b>${md(wk)} ~ ${md(last)} 주는 따로 입력한 시간표예요.</b> 여기서 고친 내용은 이 주에만 적용돼요.</span><span class="wkbtns"><button class="btn" data-act="mprint">🖨 월별 출력</button><button class="btn" data-act="wktt" data-m="reset">기본 시간표로 되돌리기</button></span>`:`<span>기본 시간표예요. 고치면 모든 주에 적용돼요.</span><span class="wkbtns"><button class="btn" data-act="mprint">🖨 월별 출력</button><button class="btn" data-act="wktt">이 주만 새로 적용</button></span>`}</div><div class="card board"><div class="tt" style="--n:${ds.length}"><div class="tm" style="border:0"></div>${ds.map(dayHead).join('')}`;
  const ow=wkSl();D.slots.forEach((sl,s)=>{const ch=ow&&ow[s]&&ow[s]!==sl;h+=`<button class="tm" data-act="wktime" title="이 주 수업 시간 바꾸기"><b>${esc(slotStart(s))}</b><small>~ ${esc(slotEnd(s))}</small><small>${s+1}교시</small>${ch?'<span class="wkb">이 주만</span>':''}</button>`+ds.map(d=>cellHTML(d,s)).join('')});
  h+=`<div class="tm ac"><b>조교</b><small>근무</small></div>`+ds.map(d=>{const a=(D.assist[d]||[]).filter(x=>x.name||x.time);return `<div class="cell ac"><button class="as" data-act="asst" data-d="${d}">${a.length?a.map(x=>`<span><b>${esc(x.name||'이름 없음')}</b><small>${esc(x.time)}</small></span>`).join(''):'<em>+ 조교</em>'}</button></div>`}).join('');
- return h+`</div><div class="legend"><span class="ch">출결 전</span><span class="ch ok">출석</span><span class="ch no">결석</span><span class="ch mk">이름<b>보강</b></span><span class="tb">테스트</span><span>· 칸을 누르면 강의를 고를 수 있어요 · 왼쪽 시간을 누르면 이 주만 수업 시간을 바꿀 수 있어요</span></div></div>`;
+ return h+`</div><div class="legend"><span class="ch">출결 전</span><span class="ch ok">출석</span><span class="ch no">결석</span><span class="ch mk">이름<b>보강</b></span><span class="tb">테스트</span><span>· 이름을 오른쪽 클릭(휴대폰은 길게 누르기)하면 출석·결석·보강을 적을 수 있어요 · 칸을 누르면 강의를 고를 수 있어요 · 왼쪽 시간을 누르면 이 주만 수업 시간을 바꿀 수 있어요</span></div></div>`;
 }
 function cellPop(el,d,s){
  const T=TT(),key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
@@ -478,6 +485,32 @@ async function loadSch(auto){
   for(const x of v.exams||[]){if(D.exams.some(y=>y.sid===sc.id&&y.term===x.term&&y.grade===x.grade))continue;D.exams.push({id:uid(),sid:sc.id,term:x.term,grade:x.grade||'',range:x.range||'',book:x.book||'',at:Date.now(),auto:1});m++}
  }
  D.schEvVer=j.ver||'';if(auto){persist();render();return}save();toast(c?c+'개 학교 일정 '+n+'개'+(m?', 시험범위 '+m+'개':'')+'를 넣었어요':'목록에 맞는 학교가 없어요')
+}
+function mPrintDlg(){
+ const base=addD(wk,3),opts=[-1,0,1,2].map(n=>new Date(base.getFullYear(),base.getMonth()+n,1));
+ modal(`<h2>월별 시간표 출력</h2><p class="hint">한 달치 시간표를 주별로 모아 인쇄해요. 인쇄 창에서 'PDF로 저장'을 고르면 파일로도 받을 수 있어요. 따로 입력한 주, 주별 수업 시간, 보강이 그대로 들어가요.</p>
+ <label class="f">달<select id="mpM">${opts.map((d,i)=>`<option value="${i}" ${i===1?'selected':''}>${d.getFullYear()}년 ${d.getMonth()+1}월</option>`).join('')}</select></label>
+ <label class="tg"><input type="checkbox" id="mpN" checked>학생 이름 넣기</label>
+ <label class="tg"><input type="checkbox" id="mpA">출결(출석·결석) 표시</label>
+ <div class="mbtn"><span></span><button class="ghost" data-close>취소</button><button class="pri" id="mpGo">인쇄하기</button></div>`,b=>{
+  b.querySelector('#mpGo').onclick=()=>{const m=opts[+b.querySelector('#mpM').value];closeM();monthPrint(m,b.querySelector('#mpN').checked,b.querySelector('#mpA').checked)}})
+}
+function monthPrint(m0,names,att){
+ const y=m0.getFullYear(),mo=m0.getMonth(),ds=days(),end=new Date(y,mo+1,0);let w=monday(m0),h='';
+ while(w<=end){const T=TT(w),sl=SL(w),own=!!wkT(w);
+  const inM=d=>{const x=addD(w,d);return x.getMonth()===mo};
+  if(!ds.some(inM)){w=addD(w,7);continue}
+  h+=`<section class="pw"><h3>${md(addD(w,ds[0]))} ~ ${md(addD(w,ds[ds.length-1]))}${own?' <small>이 주만 따로 입력</small>':''}</h3><table><thead><tr><th class="pt"></th>${ds.map(d=>{const x=addD(w,d);return `<th class="${inM(d)?'':'out'}">${DAYS[d]} ${x.getMonth()+1}/${x.getDate()}</th>`}).join('')}</tr></thead><tbody>`;
+  D.slots.forEach((_,s)=>{h+=`<tr><th class="pt">${s+1}교시<small>${esc(sl[s])}</small></th>`+ds.map(d=>{if(!inM(d))return '<td class="out"></td>';
+   const dt=ymd(addD(w,d)),c=T[d+'|'+s],k=dt+'|'+s,mk=D.makeups.filter(x=>x.date===dt&&x.slot===s);
+   let t='';if(c){t+=`<b>${esc(c.lec)}</b>`;if(names)t+=`<div class="pn">${c.st.map(id=>{const a=att?D.att[k+'|'+id]:'';return `<span class="${a==='A'?'pa':''}">${esc(stuName(id))}${a==='P'?' ○':a==='A'?' ✕':''}</span>`}).join(', ')}</div>`;else t+=`<div class="pn">${c.st.length}명</div>`;if(D.hw[k])t+=`<div class="ph2">과제: ${esc(D.hw[k])}</div>`}
+   if(mk.length)t+=`<div class="pm">보강: ${mk.map(x=>esc(stuName(x.sid))).join(', ')}</div>`;
+   return `<td>${t}</td>`}).join('')+'</tr>'});
+  h+='</tbody></table></section>';w=addD(w,7)}
+ let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+ pa.innerHTML=`<h1>${esc(acad?acad():'')} ${y}년 ${mo+1}월 시간표</h1>${h}`;
+ document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ setTimeout(()=>{print();setTimeout(done,1500)},50)
 }
 function wkTTDlg(m){
  const k=ymd(wk),last=addD(wk,days().length-1),lbl=md(wk)+' ~ '+md(last);
@@ -801,6 +834,31 @@ function openPop(el,draw){popAnchor=el;pop.hidden=false;draw();
  if(y+h>innerHeight-8)y=Math.max(8,Math.min(r.top-h-6,innerHeight-h-8));
  pop.style.left=(x+scrollX)+'px';pop.style.top=(y+scrollY)+'px';}
 function closePop(){pop.hidden=true;popAnchor=null}
+function chipPop(el){
+ const mid=el.dataset.mid;
+ if(mid){const m=D.makeups.find(x=>x.id===mid);if(!m)return;
+  return openPop(el,()=>{pop.innerHTML=`<div class="ph">${esc(stuName(m.sid))} 보강 · ${md(pd(m.date))} ${m.slot+1}교시</div><div class="cmenu"><button class="lo" id="cmMv">보강 날짜 다시 잡기</button><button class="lo clear" id="cmDel">보강 취소</button></div>`;
+   pop.querySelector('#cmMv').onclick=()=>{closePop();D.makeups=D.makeups.filter(x=>x!==m);persist();mkDlg(m.sid,m.from,m.from?null:m.date)};
+   pop.querySelector('#cmDel').onclick=()=>{closePop();D.makeups=D.makeups.filter(x=>x!==m);save();toast('보강을 취소했어요')}})}
+ const sid=el.dataset.sid,k=el.dataset.k,ak=k+'|'+sid,[date,sl]=k.split('|'),c=ttAt(pd(date),+sl);
+ openPop(el,()=>{const a=D.att[ak],mk=D.makeups.find(m=>m.from===ak);
+  pop.innerHTML=`<div class="ph">${esc(stuName(sid))} · ${md(pd(date))} (${DAYS[dow(pd(date))]}) ${+sl+1}교시${c?' · '+esc(c.lec):''}</div><div class="cmenu">
+  <button class="lo ${a==='P'?'on':''}" data-v="P"><span class="dot" style="background:var(--ok,#22a06b)"></span>출석</button>
+  <button class="lo ${a==='A'?'on':''}" data-v="A"><span class="dot" style="background:var(--no)"></span>결석</button>
+  <button class="lo" data-v="M"><span class="dot" style="background:var(--mk)"></span>${mk?'보강 다시 잡기':'결석 + 보강 일정 잡기'}</button>
+  ${mk?`<div class="hint" style="padding:4px 8px">보강: ${md(pd(mk.date))} (${DAYS[dow(pd(mk.date))]}) ${mk.slot+1}교시</div>`:''}
+  ${a==='A'?'<button class="lo" data-v="S">✉ 결석 문자</button>':''}
+  ${a!==undefined?'<button class="lo clear" data-v="X">출결 지우기</button>':''}</div>`;
+  pop.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+   if(v==='P'||v==='X'){if(v==='P')D.att[ak]='P';else delete D.att[ak];D.makeups=D.makeups.filter(m=>m.from!==ak);closePop();save();return}
+   if(v==='A'){D.att[ak]='A';closePop();save();return}
+   if(v==='S'){closePop();smsDlg([sid],{kind:'abs',date,slot:+sl,mk:!!mk});return}
+   if(v==='M'){D.att[ak]='A';D.makeups=D.makeups.filter(m=>m.from!==ak);persist();closePop();mkDlg(sid,ak)}})})
+}
+let lpT=0,lpAt=0;
+document.addEventListener('contextmenu',e=>{const el=e.target.closest('.ch[data-sid],.ch[data-mid]');if(!el)return;e.preventDefault();if(Date.now()-lpAt<800)return;chipPop(el)});
+document.addEventListener('touchstart',e=>{const el=e.target.closest('.ch[data-sid],.ch[data-mid]');clearTimeout(lpT);if(!el)return;lpT=setTimeout(()=>{lpAt=Date.now();chipPop(el)},550)},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT),{passive:true}));
 function modal(html,bind){closePop();const m=$('#modal'),b=m.querySelector('.box');b.className='box';b.onchange=b.oninput=b.onclick=null;b.innerHTML=html;m.hidden=false;bind&&bind(b)}
 function closeM(){$('#modal').hidden=true}
 function ask(msg,ok,label){modal(`<h2>확인</h2><p>${esc(msg)}</p><div class="mbtn"><span></span><button class="ghost" data-close>취소</button><button class="pri" id="aOk">${esc(label||'확인')}</button></div>`,b=>b.querySelector('#aOk').onclick=()=>{closeM();ok()})}
@@ -838,6 +896,7 @@ async function sync(force){
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',e=>{
+ if(Date.now()-lpAt<700&&e.target.closest('.ch[data-sid],.ch[data-mid]')){e.preventDefault();return}
  if(e.target.id==='modal'||e.target.closest('[data-close]'))return closeM();
  if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#modal')){const same=popAnchor&&popAnchor.contains(e.target);closePop();if(same)return}
  const b=e.target.closest('[data-act]');if(!b||b.matches('input,select,textarea'))return;
@@ -861,6 +920,7 @@ document.addEventListener('click',e=>{
  else if(a==='schdel'){const id=b.dataset.id;ask(schName(id)+'을(를) 지울까요? 이 학교의 학사일정과 시험범위도 함께 지워져요.',()=>{D.schools=D.schools.filter(x=>x.id!==id);D.events=D.events.filter(x=>x.sid!==id);D.exams=D.exams.filter(x=>x.sid!==id);if(schF===id)schF='';save()},'삭제')}
  else if(a==='syl')sylDlg(D.lectures[i]);
  else if(a==='wktt'){wkTTDlg(b.dataset.m)}
+ else if(a==='mprint')mPrintDlg();
  else if(a==='sylv'){const c=TT()[b.dataset.d+'|'+b.dataset.s];if(c)sylDlg(c.lec)}
  else if(a==='mark'){const k=b.dataset.k,cur=D.att[k],nx=cur===undefined?'P':cur==='P'?'A':undefined;if(nx)D.att[k]=nx;else delete D.att[k];
   if(nx!=='A')D.makeups=D.makeups.filter(x=>x.from!==k);save()}
