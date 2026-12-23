@@ -241,6 +241,7 @@ textarea{resize:vertical}
  .tt{grid-template-columns:58px repeat(var(--n),minmax(124px,1fr))}.at{grid-template-columns:84px repeat(var(--n),minmax(118px,1fr))}.sn .av{display:none}
  #modal{align-items:flex-end;padding:0}.box{border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wkttb{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:0 0 10px;border-radius:12px;font-size:13px;color:var(--mute);border:1px dashed rgba(127,127,127,.35)}.wkttb.on{border:1.5px solid #e8a33d;background:rgba(232,163,61,.12);color:inherit}.wkttb .btn{white-space:nowrap}.wkopt{display:flex;flex-direction:column;gap:8px;margin:12px 0}.wkopt button{width:100%;padding:12px}
 </style></head><body>
 <div class="wrap">
 <header class="hd"><div class="logo" id="logo">학</div><div class="grow"><h1 id="ttl">학원 시간표</h1><p id="sub"></p></div>
@@ -293,6 +294,10 @@ const days=()=>D.showSun?[0,1,2,3,4,5,6]:[0,1,2,3,4,5];
 const stuName=id=>(D.students.find(s=>s.id===id)||{name:'(삭제된 학생)'}).name;
 const lc=l=>{const i=D.lectures.indexOf(l);return i<0?'cx':'c'+(i%10)};
 const wkSl=w=>((D.wkSlots||{})[ymd(w||wk)]||null);
+const wkT=w=>((D.wkTT||{})[ymd(w||wk)]||null);
+const TT=w=>wkT(w)||D.tt;
+const ttAt=(dt,s)=>TT(monday(dt))[dow(dt)+'|'+s];
+const allTT=()=>[D.tt,...Object.values(D.wkTT||{})];
 const SL=w=>{const o=wkSl(w);return D.slots.map((x,i)=>(o&&o[i])||x)};
 const slotStart=s=>(SL()[s]||'').split(/[–~-]/)[0].trim();
 const slotEnd=s=>((SL()[s]||'').split(/[–~-]/)[1]||'').trim();
@@ -304,33 +309,33 @@ const dayHead=d=>{const dt=addD(wk,d),t=ymd(dt)===ymd(new Date());return `<div c
 
 /* ---------- 시간표 ---------- */
 function cellHTML(d,s){
- const key=d+'|'+s,c=D.tt[key],date=ymd(addD(wk,d)),k=date+'|'+s;
+ const key=d+'|'+s,c=TT()[key],date=ymd(addD(wk,d)),k=date+'|'+s;
  const mkc=D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<span class="ch mk">${esc(stuName(m.sid))}<b>보강</b></span>`).join('');
  if(!c)return `<div class="cell"><button class="blk empty" data-act="cell" data-d="${d}" data-s="${s}"><span>+ 수업 선택</span>${mkc?`<span class="chs">${mkc}</span>`:''}</button></div>`;
  const chips=c.st.map(id=>{const a=D.att[k+'|'+id];return `<span class="ch ${a==='P'?'ok':a==='A'?'no':''}">${esc(stuName(id))}</span>`}).join('');
  return `<div class="cell"><button class="blk hs ${lc(c.lec)}" data-act="cell" data-d="${d}" data-s="${s}"><span class="ln"><span>${esc(c.lec)}</span>${D.test[k]?'<span class="tb">테스트</span>':''}</span><span class="cnt">${c.st.length}명</span>${chips||mkc?`<span class="chs">${chips}${mkc}</span>`:''}${D.hw[k]?`<span class="hw">과제 · ${esc(D.hw[k])}</span>`:''}</button><button class="sylb ${lc(c.lec)} ${hasSyl(c.lec)?'':'none'}" data-act="sylv" data-d="${d}" data-s="${s}" aria-label="${esc(c.lec)} 강의계획서 보기">계획서</button></div>`;
 }
 function rTT(){
- const ds=days();
- let h=`<div class="card board"><div class="tt" style="--n:${ds.length}"><div class="tm" style="border:0"></div>${ds.map(dayHead).join('')}`;
+ const ds=days(),ow2=wkT(),last=addD(wk,ds.length-1);
+ let h=`<div class="wkttb ${ow2?'on':''}">${ow2?`<span><b>${md(wk)} ~ ${md(last)} 주는 따로 입력한 시간표예요.</b> 여기서 고친 내용은 이 주에만 적용돼요.</span><button class="btn" data-act="wktt" data-m="reset">기본 시간표로 되돌리기</button>`:`<span>기본 시간표예요. 고치면 모든 주에 적용돼요.</span><button class="btn" data-act="wktt">이 주만 새로 적용</button>`}</div><div class="card board"><div class="tt" style="--n:${ds.length}"><div class="tm" style="border:0"></div>${ds.map(dayHead).join('')}`;
  const ow=wkSl();D.slots.forEach((sl,s)=>{const ch=ow&&ow[s]&&ow[s]!==sl;h+=`<button class="tm" data-act="wktime" title="이 주 수업 시간 바꾸기"><b>${esc(slotStart(s))}</b><small>~ ${esc(slotEnd(s))}</small><small>${s+1}교시</small>${ch?'<span class="wkb">이 주만</span>':''}</button>`+ds.map(d=>cellHTML(d,s)).join('')});
  h+=`<div class="tm ac"><b>조교</b><small>근무</small></div>`+ds.map(d=>{const a=(D.assist[d]||[]).filter(x=>x.name||x.time);return `<div class="cell ac"><button class="as" data-act="asst" data-d="${d}">${a.length?a.map(x=>`<span><b>${esc(x.name||'이름 없음')}</b><small>${esc(x.time)}</small></span>`).join(''):'<em>+ 조교</em>'}</button></div>`}).join('');
  return h+`</div><div class="legend"><span class="ch">출결 전</span><span class="ch ok">출석</span><span class="ch no">결석</span><span class="ch mk">이름<b>보강</b></span><span class="tb">테스트</span><span>· 칸을 누르면 강의를 고를 수 있어요 · 왼쪽 시간을 누르면 이 주만 수업 시간을 바꿀 수 있어요</span></div></div>`;
 }
 function cellPop(el,d,s){
- const key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
- const draw=()=>{const c=D.tt[key];
+ const T=TT(),key=d+'|'+s,date=ymd(addD(wk,d)),k=date+'|'+s;
+ const draw=()=>{const c=T[key];
   pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(SL()[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}
   ${c&&c.st.length?`<button class="smsb" data-act="sms" data-sids="${c.st.join(',')}" data-k="${date}|${s}" data-cls="1">✉ 수강생 ${c.st.length}명에게 문자</button>`:''}
   ${c?`<div class="psec"><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label></div>
   <details class="psec" ${c.st.length?'':'open'}><summary>수강생 ${c.st.length}명</summary><div class="pick">${D.students.map(x=>`<label class="pk ${c.st.includes(x.id)?'on':''}"><input type="checkbox" value="${x.id}" ${c.st.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')||'<span class="hint">학생 리스트에서 학생을 먼저 추가하세요.</span>'}</div></details>`:''}`;
   pop.querySelectorAll('.lo').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
    if(i===-2)return;
-   if(i===-1){const go=()=>{delete D.tt[key];closePop();save()};c.st.length?ask(`${DAYS[d]}요일 ${s+1}교시 수업을 비울까요? 수강생 ${c.st.length}명 배정도 함께 빠져요.`,go,'비우기'):go();return}
-   if(c){c.lec=D.lectures[i];save();closePop()}else{D.tt[key]={lec:D.lectures[i],st:[]};save();draw();toast('수업을 정했어요. 아래에서 수강생을 고를 수 있어요')}});
+   if(i===-1){const go=()=>{delete T[key];closePop();save()};c.st.length?ask(`${DAYS[d]}요일 ${s+1}교시 수업을 비울까요? 수강생 ${c.st.length}명 배정도 함께 빠져요.`,go,'비우기'):go();return}
+   if(c){c.lec=D.lectures[i];save();closePop()}else{T[key]={lec:D.lectures[i],st:[]};save();draw();toast('수업을 정했어요. 아래에서 수강생을 고를 수 있어요')}});
   const hw=pop.querySelector('#pHw');if(hw){hw.onchange=()=>{const v=hw.value.trim();if(v)D.hw[k]=v;else delete D.hw[k];save()};
    pop.querySelector('#pT').onchange=e=>{if(e.target.checked)D.test[k]=true;else delete D.test[k];save()};
-   pop.querySelector('.pick').onchange=e=>{const i=e.target,cc=D.tt[key];if(i.checked)cc.st.push(i.value);else cc.st=cc.st.filter(x=>x!==i.value);i.parentNode.classList.toggle('on',i.checked);pop.querySelector('details summary').textContent='수강생 '+cc.st.length+'명';save()}}
+   pop.querySelector('.pick').onchange=e=>{const i=e.target,cc=T[key];if(i.checked)cc.st.push(i.value);else cc.st=cc.st.filter(x=>x!==i.value);i.parentNode.classList.toggle('on',i.checked);pop.querySelector('details summary').textContent='수강생 '+cc.st.length+'명';save()}}
  };
  openPop(el,draw);
 }
@@ -474,6 +479,13 @@ async function loadSch(auto){
  }
  D.schEvVer=j.ver||'';if(auto){persist();render();return}save();toast(c?c+'개 학교 일정 '+n+'개'+(m?', 시험범위 '+m+'개':'')+'를 넣었어요':'목록에 맞는 학교가 없어요')
 }
+function wkTTDlg(m){
+ const k=ymd(wk),last=addD(wk,days().length-1),lbl=md(wk)+' ~ '+md(last);
+ if(m==='reset')return ask(`${lbl} 주를 기본 시간표로 되돌릴까요? 이 주에 따로 입력한 수업과 수강생 배치는 지워져요. (출결 기록은 남아요)`,()=>{delete D.wkTT[k];save();toast('이 주를 기본 시간표로 되돌렸어요')},'되돌리기');
+ modal(`<h2>${lbl} 주만 새로 적용</h2><p class="hint">이 주에만 다른 시간표를 써요. 다른 주는 지금 기본 시간표 그대로예요. 나중에 '기본 시간표로 되돌리기'로 언제든 되돌릴 수 있어요.</p><div class="wkopt"><button class="pri" id="tEmpty">빈 표에서 새로 입력</button><button class="btn" id="tCopy">기본 시간표 불러와서 고치기</button></div><div class="mbtn"><span></span><button class="ghost" data-close>취소</button></div>`,b=>{
+  const go=cp=>{D.wkTT=D.wkTT||{};D.wkTT[k]=cp?JSON.parse(JSON.stringify(D.tt)):{};closeM();save();toast(cp?'기본 시간표를 불러왔어요. 고친 내용은 이 주에만 적용돼요':'빈 표예요. 칸을 눌러 이 주 수업을 넣으세요')};
+  b.querySelector('#tEmpty').onclick=()=>go(0);b.querySelector('#tCopy').onclick=()=>go(1)})
+}
 function wkTimeDlg(){
  const k=ymd(wk),cur=SL(),last=addD(wk,days().length-1);
  modal(`<h2>${md(wk)} ~ ${md(last)} 주 수업 시간</h2><p class="hint">이 주에만 적용돼요. 다른 주는 설정의 기본 시간(${D.slots.map(esc).join(', ')}) 그대로예요.</p>${cur.map((x,i)=>`<label class="f">${i+1}교시 <small class="hint">기본 ${esc(D.slots[i])}</small><input class="wkI" value="${esc(x)}" placeholder="${esc(D.slots[i])}"></label>`).join('')}<div class="mbtn">${wkSl()?'<button class="ghost danger" id="wDel">기본 시간으로</button>':''}<span></span><button class="ghost" data-close>취소</button><button class="pri" id="wOk">이 주만 저장</button></div>`,b=>{
@@ -514,7 +526,7 @@ function rAtt(){
  const ds=days();
  const rows=D.students.map(st=>{
   const cells=ds.map(d=>{const date=ymd(addD(wk,d));let h='';
-   D.slots.forEach((sl,s)=>{const c=D.tt[d+'|'+s];if(!c||!c.st.includes(st.id))return;
+   D.slots.forEach((sl,s)=>{const c=TT()[d+'|'+s];if(!c||!c.st.includes(st.id))return;
     const k=date+'|'+s+'|'+st.id,a=D.att[k],mk=D.makeups.find(m=>m.from===k);
     h+=`<button class="ap ${a==='P'?'ok':a==='A'?'no':lc(c.lec)}" data-act="mark" data-k="${k}" title="${esc(c.lec)}">${a?'':'<span class="sw"></span>'}${s+1}교시 ${esc(c.lec.length>7?c.lec.slice(0,7)+'…':c.lec)}<i>${a==='P'?'출석':a==='A'?'결석':''}</i></button>`;
     if(a==='A')h+=`<button class="mkb sms" data-act="sms" data-sids="${st.id}" data-k="${date}|${s}" title="결석 문자 보내기">✉ 결석 문자</button>`;
@@ -538,7 +550,7 @@ function mkDlg(sid,from,preset){
  <label class="f">시간대<select id="kS">${D.slots.map((s,i)=>`<option value="${i}">${i+1}교시 · ${esc(s)}</option>`).join('')}</select></label>
  <p id="kOut" style="font-weight:700;color:var(--mk);margin:4px 0 0"></p><div class="mbtn"><span></span><button class="ghost" data-close>취소</button><button class="pri" id="kOk">등록</button></div>`,b=>{
   const calc=()=>addD(monday(base),7*+b.querySelector('#kW').value+ +b.querySelector('#kD').value);
-  const out=()=>{const d=calc(),s=+b.querySelector('#kS').value,c=D.tt[dow(d)+'|'+s];b.querySelector('#kOut').textContent='→ '+md(d)+' ('+DAYS[dow(d)]+') '+(s+1)+'교시 · '+(c?c.lec+' 시간':'수업 없는 시간')};
+  const out=()=>{const d=calc(),s=+b.querySelector('#kS').value,c=ttAt(d,s);b.querySelector('#kOut').textContent='→ '+md(d)+' ('+DAYS[dow(d)]+') '+(s+1)+'교시 · '+(c?c.lec+' 시간':'수업 없는 시간')};
   b.onchange=out;out();
   b.querySelector('#kOk').onclick=()=>{const d=calc(),s=+b.querySelector('#kS').value;D.makeups.push({id:uid(),sid,date:ymd(d),slot:s,from:from||null});closeM();save();toast(stuName(sid)+': '+md(d)+' '+DAYS[dow(d)]+' '+(s+1)+'교시에 보강으로 넣었어요')};
  });
@@ -549,7 +561,7 @@ let gStu=null;
 const KN={aca:'학원',sch:'내신'};
 const gPct=(g,v)=>Math.round(v/(+g.max||100)*100);
 function pendingTests(){const done=new Set(D.grades.map(g=>g.ref).filter(Boolean)),today=ymd(new Date()),from=ymd(addD(new Date(),-60));
- return Object.keys(D.test).filter(k=>{const dt=k.split('|')[0];return !done.has(k)&&dt<=today&&dt>=from}).map(k=>{const[dt,s]=k.split('|'),c=D.tt[dow(pd(dt))+'|'+s];return c?{k,date:dt,s:+s,lec:c.lec,st:c.st}:null}).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))}
+ return Object.keys(D.test).filter(k=>{const dt=k.split('|')[0];return !done.has(k)&&dt<=today&&dt>=from}).map(k=>{const[dt,s]=k.split('|'),c=ttAt(pd(dt),s);return c?{k,date:dt,s:+s,lec:c.lec,st:c.st}:null}).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))}
 function rGrade(){
  const pend=pendingTests(),list=[...D.grades].sort((a,b)=>b.date.localeCompare(a.date));
  const st=D.students.find(s=>s.id===gStu)||D.students[0];
@@ -577,7 +589,7 @@ function gDlg(id,pre,preSt){
   b.classList.add('wide');
   const L=b.querySelector('#gL'),box=b.querySelector('#gList');
   const read=()=>box.querySelectorAll('input').forEach(n=>{const v=n.value.trim();if(v===''||isNaN(+v))delete sc[n.dataset.sid];else sc[n.dataset.sid]=+v});
-  const draw=()=>{const l=L.value;let ids=!l?D.students.map(s=>s.id):(preSt&&l===(pre||{}).lec?[...preSt]:[...new Set(Object.values(D.tt).filter(c=>c.lec===l).flatMap(c=>c.st))]);
+  const draw=()=>{const l=L.value;let ids=!l?D.students.map(s=>s.id):(preSt&&l===(pre||{}).lec?[...preSt]:[...new Set(allTT().flatMap(T=>Object.values(T)).filter(c=>c.lec===l).flatMap(c=>c.st))]);
    Object.keys(sc).forEach(k=>{if(!ids.includes(k))ids.push(k)});
    box.innerHTML=ids.length?ids.map(i=>`<div class="lrow"><span style="flex:1;font-weight:700">${esc(stuName(i))}</span><input type="number" inputmode="decimal" step="any" data-sid="${i}" value="${sc[i]??''}" placeholder="점수" aria-label="${esc(stuName(i))} 점수" style="max-width:120px"></div>`).join(''):'<p class="hint">이 강의를 듣는 학생이 없어요.</p>'};
   L.onchange=()=>{read();draw()};draw();
@@ -683,10 +695,10 @@ async function impXml(files){
 /* ---------- 오늘 챙길 것 ---------- */
 function rToday(){
  const now=new Date(),td=ymd(now),d0=dow(now),hm=pad(now.getHours())+':'+pad(now.getMinutes()),nowMs=Date.now();
- const cls=D.slots.map((sl,s)=>({s,c:D.tt[d0+'|'+s],k:td+'|'+s})).filter(x=>x.c&&days().includes(d0));
+ const cls=D.slots.map((sl,s)=>({s,c:ttAt(now,s),k:td+'|'+s})).filter(x=>x.c&&days().includes(d0));
  const mks=D.makeups.filter(m=>m.date===td).sort((a,b)=>a.slot-b.slot);
  const noAtt=[];for(let i=0;i<7;i++){const dt=addD(now,-i),ds=ymd(dt);if(!days().includes(dow(dt)))continue;
-  D.slots.forEach((sl,s)=>{const c=D.tt[dow(dt)+'|'+s];if(!c||!c.st.length)return;if(i===0&&slotEnd(s)>hm)return;const n=c.st.filter(id=>D.att[ds+'|'+s+'|'+id]===undefined).length;if(n)noAtt.push({ds,s,lec:c.lec,n})})}
+  D.slots.forEach((sl,s)=>{const c=ttAt(dt,s);if(!c||!c.st.length)return;if(i===0&&slotEnd(s)>hm)return;const n=c.st.filter(id=>D.att[ds+'|'+s+'|'+id]===undefined).length;if(n)noAtt.push({ds,s,lec:c.lec,n})})}
  const from=ymd(addD(now,-30));
  const noMk=Object.entries(D.att).filter(([k,v])=>v==='A'&&!k.startsWith('mk|')&&k>=from&&!D.makeups.some(m=>m.from===k)).map(([k])=>{const[ds,s,sid]=k.split('|');return {ds,s:+s,sid}}).filter(x=>D.students.some(s=>s.id===x.sid)).sort((a,b)=>b.ds.localeCompare(a.ds));
  const pend=pendingTests();
@@ -717,7 +729,7 @@ function smsDlg(sids,ctx){
  const T=[...D.tpl,{n:'직접 쓰기',t:''}],st=sids.map(id=>D.students.find(s=>s.id===id));
  const pick=re=>{const i=D.tpl.findIndex(x=>re.test(x.n));return i<0?T.length-1:i};
  let who=M.smsWho||'p',ti=ctx&&ctx.ti!=null?ctx.ti:ctx&&ctx.kind==='abs'?pick(ctx.mk?/보강/:/결석/):ctx&&ctx.kind==='cls'?pick(/숙제|과제/):T.length-1;
- const vars=s=>{const v={'학원':acad(),'학생':s.name,'이름':s.name,'날짜':'','교시':'','수업':'','과제':'','숙제':'','보강':''};if(ctx&&ctx.date){v['날짜']=dLbl(ctx.date);v['교시']=(ctx.slot+1)+'교시';const c=D.tt[dow(pd(ctx.date))+'|'+ctx.slot];v['수업']=c?c.lec:'';v['과제']=v['숙제']=D.hw[ctx.date+'|'+ctx.slot]||''}const mk=ctx&&ctx.kind==='abs'&&D.makeups.find(m=>m.from===ctx.date+'|'+ctx.slot+'|'+s.id);if(mk)v['보강']=dLbl(mk.date)+' '+(mk.slot+1)+'교시 ('+(SL(monday(pd(mk.date)))[mk.slot]||'')+')';return v};
+ const vars=s=>{const v={'학원':acad(),'학생':s.name,'이름':s.name,'날짜':'','교시':'','수업':'','과제':'','숙제':'','보강':''};if(ctx&&ctx.date){v['날짜']=dLbl(ctx.date);v['교시']=(ctx.slot+1)+'교시';const c=ttAt(pd(ctx.date),ctx.slot);v['수업']=c?c.lec:'';v['과제']=v['숙제']=D.hw[ctx.date+'|'+ctx.slot]||''}const mk=ctx&&ctx.kind==='abs'&&D.makeups.find(m=>m.from===ctx.date+'|'+ctx.slot+'|'+s.id);if(mk)v['보강']=dLbl(mk.date)+' '+(mk.slot+1)+'교시 ('+(SL(monday(pd(mk.date)))[mk.slot]||'')+')';return v};
  const fill=(t,s)=>t.replace(/\{([^{}]+)\}/g,(m,k)=>{const v=vars(s)[k];return v===undefined?m:v});
  const nums=s=>who==='s'?phs(s.phone):who==='p'?phs(s.ph):[...phs(s.ph),...phs(s.phone)];
  modal(`<h2>문자 보내기</h2><p class="hint" style="margin-top:0">휴대폰에서 '보내기'를 누르면 문자 앱이 열려요. 내용을 확인하고 직접 보내면 이 휴대폰 번호로 나가요.</p>
@@ -848,7 +860,8 @@ document.addEventListener('click',e=>{
  else if(a==='schadd'){const v=$('#newSch').value.trim();if(v){D.schools.push({id:uid(),name:v});save()}}
  else if(a==='schdel'){const id=b.dataset.id;ask(schName(id)+'을(를) 지울까요? 이 학교의 학사일정과 시험범위도 함께 지워져요.',()=>{D.schools=D.schools.filter(x=>x.id!==id);D.events=D.events.filter(x=>x.sid!==id);D.exams=D.exams.filter(x=>x.sid!==id);if(schF===id)schF='';save()},'삭제')}
  else if(a==='syl')sylDlg(D.lectures[i]);
- else if(a==='sylv'){const c=D.tt[b.dataset.d+'|'+b.dataset.s];if(c)sylDlg(c.lec)}
+ else if(a==='wktt'){wkTTDlg(b.dataset.m)}
+ else if(a==='sylv'){const c=TT()[b.dataset.d+'|'+b.dataset.s];if(c)sylDlg(c.lec)}
  else if(a==='mark'){const k=b.dataset.k,cur=D.att[k],nx=cur===undefined?'P':cur==='P'?'A':undefined;if(nx)D.att[k]=nx;else delete D.att[k];
   if(nx!=='A')D.makeups=D.makeups.filter(x=>x.from!==k);save()}
  else if(a==='mkup')mkDlg(b.dataset.sid,b.dataset.k);
@@ -873,7 +886,7 @@ document.addEventListener('click',e=>{
  else if(a==='stuopen'){openStu=openStu===b.dataset.id?null:b.dataset.id;render()}
  else if(a==='enroll'){const c=D.tt[b.dataset.k],id=b.dataset.id;if(!c)return;if(c.st.includes(id))c.st=c.st.filter(x=>x!==id);else c.st.push(id);save()}
  else if(a==='stuadd'){const names=$('#newStu').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;names.forEach(n=>D.students.push({id:uid(),name:n}));D.students.sort((x,y)=>x.name.localeCompare(y.name,'ko'));save();toast(names.length+'명 추가했어요')}
- else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);Object.values(D.tt).forEach(c=>c.st=c.st.filter(x=>x!==id));D.makeups=D.makeups.filter(m=>m.sid!==id);save()},'삭제')}
+ else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);allTT().forEach(T=>Object.values(T).forEach(c=>c.st=c.st.filter(x=>x!==id)));D.makeups=D.makeups.filter(m=>m.sid!==id);save()},'삭제')}
  else if(a==='lecadd'){const v=$('#newLec').value.trim();if(v&&!D.lectures.includes(v)){D.lectures.push(v);save()}}
  else if(a==='lecup'&&i>0){[D.lectures[i-1],D.lectures[i]]=[D.lectures[i],D.lectures[i-1]];save()}
  else if(a==='lecdn'&&i<D.lectures.length-1){[D.lectures[i+1],D.lectures[i]]=[D.lectures[i],D.lectures[i+1]];save()}
@@ -886,7 +899,7 @@ document.addEventListener('change',e=>{
  const t=e.target,a=t.dataset.act;if(!a)return;const i=+t.dataset.i,v=t.value.trim();
  if(a==='stuph'){const s=D.students.find(x=>x.id===t.dataset.id);if(s){s[t.dataset.f]=v;save()}}
  else if(a==='stuname'){const s=D.students.find(x=>x.id===t.dataset.id);if(s&&v){s.name=v;save()}}
- else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;Object.values(D.tt).forEach(c=>{if(c.lec===old)c.lec=v});D.grades.forEach(g=>{if(g.lec===old)g.lec=v});for(const o of[D.syl,D.sylPdf])if(o[old]!==undefined&&o[v]===undefined){o[v]=o[old];delete o[old]}save()}
+ else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;allTT().forEach(T=>Object.values(T).forEach(c=>{if(c.lec===old)c.lec=v}));D.grades.forEach(g=>{if(g.lec===old)g.lec=v});for(const o of[D.syl,D.sylPdf])if(o[old]!==undefined&&o[v]===undefined){o[v]=o[old];delete o[old]}save()}
  else if(a==='sch'){const sc=D.schools.find(x=>x.id===t.dataset.id);if(sc){if(t.dataset.f==='name'&&!v)return render();sc[t.dataset.f]=v;save()}}
  else if(a==='slot'){if(v){D.slots[i]=v;save()}}
  else if(a==='gstu'){gStu=t.value;render()}
