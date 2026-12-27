@@ -117,7 +117,7 @@ button.tm{display:block;width:100%;text-align:left;font:inherit;color:inherit;bo
 input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
 textarea{resize:vertical}
 .f{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
-.f input,.f select{margin-top:5px;font-weight:400}
+.f input,.f select,.f textarea{margin-top:5px;font-weight:400}
 .tg{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:42px;cursor:pointer}
 .tg input{width:20px;height:20px;min-height:0;accent-color:var(--test)}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -254,7 +254,7 @@ textarea{resize:vertical}
 <header class="hd"><div class="logo" id="logo">학</div><div class="grow"><h1 id="ttl">학원 시간표</h1><p id="sub"></p></div>
  <span class="sst" id="sst"></span>
  <button class="syncb" id="syncb" data-act="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>동기화</button></header>
-<div class="bar"><nav class="seg" id="nav"><a href="#today">오늘</a><a href="#timetable">시간표</a><a href="#attendance">출결</a><a href="#grades">성적</a><a href="#fees">수강료</a><a href="#contacts">학부모 연락</a><a href="#students">학생 리스트</a><a href="#exams">내신</a><a href="#calendar">학사일정</a><a href="#setup">설정</a></nav><div class="wk" id="wkbar"></div></div>
+<div class="bar"><nav class="seg" id="nav"><a href="#today">오늘</a><a href="#timetable">시간표</a><a href="#attendance">출결</a><a href="#grades">성적</a><a href="#fees">수강료</a><a href="#contacts">학부모 연락</a><a href="#students">학생 리스트</a><a href="#share">학생앱</a><a href="#exams">내신</a><a href="#calendar">학사일정</a><a href="#setup">설정</a></nav><div class="wk" id="wkbar"></div></div>
 <main id="main"></main>
 </div>
 <div id="pop" hidden></div>
@@ -291,7 +291,7 @@ function migrate(x){
  if(!x.tt){x.tt={};const map={};(x.classes||[]).forEach(c=>{const k=c.day+'|'+c.slot;map[c.id]=c.slot;if(!x.tt[k])x.tt[k]={lec:c.lecture,st:[...c.students]}});
   const re=o=>{const n={};for(const k in o||{}){const[dt,cid]=k.split('|');if(cid in map)n[dt+'|'+map[cid]]=o[k]}return n};
   x.hw=re(x.hw);x.test=re(x.test);delete x.classes;x.v=2}
- for(const k of['assist','hw','test','att'])x[k]=x[k]||{};x.makeups=x.makeups||[];x.slots=x.slots||[...SLOTS];if(!(x.v>=3)){if(x.slots.length===3)x.slots.push('19:00–22:00');x.v=3}x.lectures=x.lectures||[...LECTURES];x.students=x.students||[];x.syl=x.syl||{};x.sylPdf=x.sylPdf||{};x.schools=x.schools||[];x.events=x.events||[];x.exams=x.exams||[];x.grades=x.grades||[];x.fees=x.fees||{stu:{},pay:{}};x.contacts=x.contacts||[];x.tpl=x.tpl||[{n:'결석 안내',t:'안녕하세요, {학원}입니다. 오늘 {학생} 학생이 수업에 출석하지 않아 연락드립니다. 확인 부탁드립니다.'},{n:'보강 안내',t:'안녕하세요, {학원}입니다. {학생} 학생 보강 일정 안내드립니다. '},{n:'테스트 결과',t:'안녕하세요, {학원}입니다. {학생} 학생의 이번 테스트 결과 안내드립니다. '},{n:'숙제 안내',t:'안녕하세요, {학원}입니다. {학생} 학생이 이번 주 숙제를 완성하지 못해 연락드립니다. 가정에서도 한 번 확인 부탁드립니다.'}];x.fees.stu=x.fees.stu||{};x.fees.pay=x.fees.pay||{};if(!(x.v>=4)){if(!x.schools.length)x.schools=DEF_SCHOOLS.map(n=>({id:uid(),name:n}));x.v=4}return x;
+ for(const k of['assist','hw','test','att','cls'])x[k]=x[k]||{};for(const k of['papers','vids','sDel'])x[k]=x[k]||[];x.makeups=x.makeups||[];x.slots=x.slots||[...SLOTS];if(!(x.v>=3)){if(x.slots.length===3)x.slots.push('19:00–22:00');x.v=3}x.lectures=x.lectures||[...LECTURES];x.students=x.students||[];x.syl=x.syl||{};x.sylPdf=x.sylPdf||{};x.schools=x.schools||[];x.events=x.events||[];x.exams=x.exams||[];x.grades=x.grades||[];x.fees=x.fees||{stu:{},pay:{}};x.contacts=x.contacts||[];x.tpl=x.tpl||[{n:'결석 안내',t:'안녕하세요, {학원}입니다. 오늘 {학생} 학생이 수업에 출석하지 않아 연락드립니다. 확인 부탁드립니다.'},{n:'보강 안내',t:'안녕하세요, {학원}입니다. {학생} 학생 보강 일정 안내드립니다. '},{n:'테스트 결과',t:'안녕하세요, {학원}입니다. {학생} 학생의 이번 테스트 결과 안내드립니다. '},{n:'숙제 안내',t:'안녕하세요, {학원}입니다. {학생} 학생이 이번 주 숙제를 완성하지 못해 연락드립니다. 가정에서도 한 번 확인 부탁드립니다.'}];x.fees.stu=x.fees.stu||{};x.fees.pay=x.fees.pay||{};if(!(x.v>=4)){if(!x.schools.length)x.schools=DEF_SCHOOLS.map(n=>({id:uid(),name:n}));x.v=4}return x;
 }
 
 let D=migrate(LS.get(KEY)||sample());
@@ -334,7 +334,7 @@ function cellPop(el,d,s){
  const draw=()=>{const c=T[key];
   pop.innerHTML=`<div class="ph">${DAYS[d]}요일 ${md(pd(date))} · ${s+1}교시 ${esc(SL()[s])}</div>${D.lectures.map((l,i)=>`<button class="lo ${lc(l)} ${c&&c.lec===l?'on':''}" data-l="${i}"><span class="dot"></span>${esc(l)}</button>`).join('')}${c&&!D.lectures.includes(c.lec)?`<button class="lo cx on" data-l="-2"><span class="dot"></span>${esc(c.lec)}</button>`:''}${c?'<button class="lo clear" data-l="-1">이 시간 수업 비우기</button>':''}${D.makeups.filter(m=>m.date===date&&m.slot===s).map(m=>`<button class="lo mkx" data-mx="${m.id}"><span class="dot" style="background:var(--mk)"></span>${esc(stuName(m.sid))} 보강 취소</button>`).join('')}
   ${c&&c.st.length?`<button class="smsb" data-act="sms" data-sids="${c.st.join(',')}" data-k="${date}|${s}" data-cls="1">✉ 수강생 ${c.st.length}명에게 문자</button>`:''}
-  ${c?`<div class="psec"><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label></div>
+  ${c?`<div class="psec"><label class="f">${md(pd(date))} 수업 내용<textarea id="pCl" rows="2" placeholder="예: 나머지정리, 인수분해 예제 1~8">${esc(D.cls[k]||'')}</textarea></label><label class="f">${md(pd(date))} 과제<input id="pHw" value="${esc(D.hw[k]||'')}" placeholder="예: 정석 p.40~52"></label><label class="tg"><input type="checkbox" id="pT" ${D.test[k]?'checked':''}>이날 테스트 있음</label><p class="hint" style="margin:2px 0 6px">동기화하면 초대한 학생의 앱에도 보여요.</p></div>
   <details class="psec" ${c.st.length?'':'open'}><summary>수강생 ${c.st.length}명</summary><div class="pick">${D.students.map(x=>`<label class="pk ${c.st.includes(x.id)?'on':''}"><input type="checkbox" value="${x.id}" ${c.st.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')||'<span class="hint">학생 리스트에서 학생을 먼저 추가하세요.</span>'}</div></details>`:''}`;
   pop.querySelectorAll('.mkx').forEach(b=>b.onclick=()=>{D.makeups=D.makeups.filter(m=>m.id!==b.dataset.mx);closePop();save();toast('보강을 취소했어요')});
   pop.querySelectorAll('.lo:not(.mkx)').forEach(b=>b.onclick=()=>{const i=+b.dataset.l;
@@ -342,6 +342,7 @@ function cellPop(el,d,s){
    if(i===-1){const go=()=>{delete T[key];closePop();save()};c.st.length?ask(`${DAYS[d]}요일 ${s+1}교시 수업을 비울까요? 수강생 ${c.st.length}명 배정도 함께 빠져요.`,go,'비우기'):go();return}
    if(c){c.lec=D.lectures[i];save();closePop()}else{T[key]={lec:D.lectures[i],st:[]};save();draw();toast('수업을 정했어요. 아래에서 수강생을 고를 수 있어요')}});
   const hw=pop.querySelector('#pHw');if(hw){hw.onchange=()=>{const v=hw.value.trim();if(v)D.hw[k]=v;else delete D.hw[k];save()};
+   const cl=pop.querySelector('#pCl');cl.onchange=()=>{const v=cl.value.trim();if(v)D.cls[k]=v;else delete D.cls[k];save()};
    pop.querySelector('#pT').onchange=e=>{if(e.target.checked)D.test[k]=true;else delete D.test[k];save()};
    pop.querySelector('.pick').onchange=e=>{const i=e.target,cc=T[key];if(i.checked)cc.st.push(i.value);else cc.st=cc.st.filter(x=>x!==i.value);i.parentNode.classList.toggle('on',i.checked);pop.querySelector('details summary').textContent='수강생 '+cc.st.length+'명';save()}}
  };
@@ -798,6 +799,156 @@ function optsHTML(id){
  return `<div class="opts">${days().map(d=>`<div class="og"><b>${DAYS[d]}요일</b>${D.slots.map((sl,s)=>{const c=D.tt[d+'|'+s],on=c&&c.st.includes(id);return `<button class="oo ${c?lc(c.lec):''} ${on?'on':''}" data-act="enroll" data-id="${id}" data-k="${d}|${s}" ${c?'':'disabled'}><span class="bx">${on?'✓':''}</span><span>${s+1}교시 ${c?esc(c.lec):'<small>수업 없음</small>'}</span></button>`}).join('')}</div>`).join('')}</div>`;
 }
 
+/* ---------- 학생앱 ----------
+   학생마다 개인 코드가 있고, 학생별 자료는 그 코드에서 만든 열쇠로 암호화해 공개 저장소의 student-data 브랜치에 올린다.
+   s/<파일이름> = 학생별 자료, p/<파일이름> = 시험지 한 장 (장마다 열쇠가 따로 있고, 열쇠는 학생별 자료 안에 들어 있음) */
+const PUB={repo:'academy-timetable',branch:'student-data',salt:'haegang-student-v1',iter:200000};
+const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+const u8b64=u=>{let r='';for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)};
+const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const codeFmt=c=>c.match(/.{4}/g).join('-');
+async function newApp(){
+ const code=[...rnd(16)].map(x=>CODE_ABC[x&31]).join('');
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
+ const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(PUB.salt),iterations:PUB.iter},k,384));
+ return {code,f:hex(b.subarray(0,16)),k:u8b64(b.subarray(16))};
+}
+async function seal(bytes,key){
+ const iv=rnd(12),k=await crypto.subtle.importKey('raw',b64u8(key),'AES-GCM',false,['encrypt']);
+ const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return u8b64(o);
+}
+const lecSt=l=>new Set(allTT().flatMap(T=>Object.values(T)).filter(c=>c.lec===l).flatMap(c=>c.st));
+const vidFor=(v,sid)=>v.to==='all'||(v.to==='lec'?lecSt(v.lec).has(sid):(v.sids||[]).includes(sid));
+function appData(s){
+ const now=new Date(),td=ymd(now),cls=[];
+ for(let i=-60;i<=14;i++){const dt=addD(now,i),ds=ymd(dt);if(!days().includes(dow(dt)))continue;
+  SL(monday(dt)).forEach((tm,n)=>{const k=ds+'|'+n,c=ttAt(dt,n);
+   if(c&&c.st.includes(s.id)&&(ds>=td||D.cls[k]||D.hw[k]||D.test[k]))cls.push({d:ds,n,tm,lec:c.lec,note:D.cls[k]||'',hw:D.hw[k]||'',test:D.test[k]?1:0});
+   const m=D.makeups.find(x=>x.sid===s.id&&x.date===ds&&x.slot===n);
+   if(m){const[fd,fs]=(m.from||'').split('|'),fc=fd?ttAt(pd(fd),+fs):null;cls.push({d:ds,n,tm,lec:fc?fc.lec:'보강 수업',note:'',hw:'',test:0,mk:1})}})}
+ return {v:1,name:s.name,acad:acad(),cls,
+  papers:D.papers.filter(p=>p.sid===s.id).map(({id,date,title,score,max,memo,pages})=>({id,date,title,score,max,memo,pages})),
+  vids:D.vids.filter(v=>vidFor(v,s.id)).map(({id,date,title,url,note})=>({id,date,title,url,note}))};
+}
+/* 파일 여러 개를 커밋 하나로 올린다. 지난 기록을 남기지 않으려고 부모 없는 커밋으로 브랜치를 갈아 끼운다. */
+async function pubCommit(put,drop){
+ const g=M.gh,base='https://api.github.com/repos/'+encodeURIComponent(g.owner.trim())+'/'+PUB.repo+'/git/';
+ const call=async(m,p,body)=>{const r=await fetch(base+p,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+g.token.trim(),Accept:'application/vnd.github+json'},...(body?{body:JSON.stringify(body)}:{})});
+  if(r.ok)return r.json();
+  if(m==='GET'&&r.status===404)return null;
+  const e=new Error(r.status===401?'토큰이 올바르지 않아요':r.status===403||r.status===404?'토큰에 '+PUB.repo+' 저장소 쓰기 권한이 없어요':'오류 '+r.status);e.perm=r.status===403||r.status===404;throw e};
+ const head=()=>call('GET','ref/heads/'+PUB.branch+'?_='+Date.now());
+ const blobs=[];for(const f of put){const b=await call('POST','blobs',{content:f.b64,encoding:'base64'});blobs.push({path:f.path,mode:'100644',type:'blob',sha:b.sha})}
+ for(let t=0;t<3;t++){
+  const ref=await head();let keep=[];
+  if(ref){const c=await call('GET','commits/'+ref.object.sha),tr=c&&await call('GET','trees/'+c.tree.sha+'?recursive=1');if(!tr||tr.truncated)throw new Error('학생앱 자료 목록을 읽지 못했어요');
+   const names=new Set(blobs.map(b=>b.path));keep=tr.tree.filter(x=>x.type==='blob'&&!names.has(x.path)&&!drop(x.path)).map(({path,mode,type,sha})=>({path,mode,type,sha}))}
+  const all=[...keep,...blobs];if(!all.length)all.push({path:'README.md',mode:'100644',type:'blob',content:'student-data\n'});
+  const tree=await call('POST','trees',{tree:all}),cm=await call('POST','commits',{message:'학생앱 자료',tree:tree.sha,parents:[]});
+  const now=await head();if((now&&now.object.sha)!==(ref&&ref.object.sha))continue;
+  if(ref)await call('PATCH','refs/heads/'+PUB.branch,{sha:cm.sha,force:true});else await call('POST','refs',{ref:'refs/heads/'+PUB.branch,sha:cm.sha});
+  return;
+ }
+ throw new Error('다른 기기에서 올리는 중이에요. 잠시 뒤 다시 동기화해 주세요');
+}
+async function publish(){
+ const st=D.students.filter(s=>s.app);if(!st.length&&!M.pubH)return;
+ try{
+  const data=st.map(s=>[s,JSON.stringify(appData(s))]);
+  const h=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([data.map(([s,t])=>[s.app.f,t]),D.sDel])))));
+  if(h===M.pubH)return;
+  const put=[];for(const[s,t]of data)put.push({path:'s/'+s.app.f,b64:await seal(new TextEncoder().encode(t),s.app.k)});
+  const live=new Set(put.map(p=>p.path)),del=new Set(D.sDel);
+  await pubCommit(put,p=>p.startsWith('s/')?!live.has(p):del.has(p));
+  M.pubH=h;M.pubAt=Date.now();M.pubErr='';persist();if(tab()==='share')render();toast('학생앱에도 올렸어요');
+ }catch(e){M.pubErr=e.perm?'perm':e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message;persist();if(tab()==='share')render();toast('학생앱에는 올리지 못했어요: '+(e.perm?'토큰 권한이 필요해요 (학생앱 탭)':M.pubErr))}
+}
+const appBase=()=>location.hostname.endsWith('.github.io')?new URL('student/',location.origin+location.pathname).href:'https://'+M.gh.owner.trim().toLowerCase()+'.github.io/'+PUB.repo+'/student/';
+const appLink=s=>appBase()+'#k='+s.app.code;
+const appMsg=s=>`[${acad()}] ${s.name} 학생앱이에요. 수업 내용, 과제, 채점한 시험지, 풀이영상을 볼 수 있어요.\n${appLink(s)}\n개인 코드: ${codeFmt(s.app.code)}\n(본인만 쓰는 코드예요. 다른 사람에게 보내지 마세요)`;
+function dropPaper(p){D.sDel.push(...p.pages.map(x=>'p/'+x.f));D.papers=D.papers.filter(x=>x!==p)}
+const vidWho=v=>v.to==='all'?'전체 학생':v.to==='lec'?v.lec:(v.sids||[]).map(stuName).join(', ');
+function rShare(){
+ const on=D.students.filter(s=>s.app),byD=(a,b)=>b.date.localeCompare(a.date);
+ const err=M.pubErr==='perm'?`<div class="pend"><b>토큰 권한을 한 번만 넓혀 주세요</b><p class="hint" style="margin:4px 0 0">학생앱 자료를 올리려면 지금 쓰는 GitHub 토큰에 <b>${PUB.repo}</b> 저장소도 넣어야 해요. <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 설정</a>에서 토큰을 누르고 Edit → Repository access에 ${PUB.repo} 추가 → Contents가 Read and write인지 확인 → Update를 누른 뒤 다시 동기화하세요.</p></div>`:M.pubErr?`<div class="pend"><b>학생앱에 올리지 못했어요</b><p class="hint" style="margin:4px 0 0">${esc(M.pubErr)}</p></div>`:'';
+ return `<div class="cols"><div>
+ <div class="card panel"><div class="row" style="justify-content:space-between"><h2>채점한 시험지</h2><button class="pri" data-act="padd">+ 시험지 올리기</button></div><p class="hint">사진이나 PDF를 올리면 그 학생 앱에만 보여요.</p>
+ <div class="mlist">${[...D.papers].sort(byD).slice(0,40).map(p=>`<div class="lrow"><span style="flex:1"><b>${esc(stuName(p.sid))}</b> ${esc(p.title)}<br><small class="hint">${fmtD(p.date)} · ${p.pages.length}장${p.score!==''?` · ${p.score}/${p.max}점`:''}</small></span><button class="ghost danger" data-act="pdel" data-id="${p.id}">삭제</button></div>`).join('')||'<p class="hint">아직 올린 시험지가 없어요.</p>'}</div></div>
+ <div class="card panel"><div class="row" style="justify-content:space-between"><h2>풀이영상</h2><button class="pri" data-act="vadd">+ 영상 링크</button></div><p class="hint">유튜브 같은 영상 주소를 넣으면 고른 학생 앱에 떠요.</p>
+ <div class="mlist">${[...D.vids].sort(byD).slice(0,40).map(v=>`<div class="lrow"><span style="flex:1"><b>${esc(v.title)}</b><br><small class="hint">${fmtD(v.date)} · ${esc(vidWho(v))}</small></span><button class="ghost" data-act="ved" data-id="${v.id}">수정</button></div>`).join('')||'<p class="hint">아직 넣은 영상이 없어요.</p>'}</div></div>
+ </div><div><div class="card panel"><div class="row" style="justify-content:space-between"><h2>학생 초대</h2><b class="dnum">${on.length}<small style="font-size:14px">/${D.students.length}명</small></b></div>
+ <p class="hint">'초대'를 누르면 학생 전용 링크와 코드가 만들어져요. 시간표 칸에 적은 수업 내용과 과제는 '동기화'할 때 학생앱에 올라가고, 학생에게는 5분 안에 보여요. 성적 탭·수강료·연락 기록은 올라가지 않고, 점수는 시험지를 올릴 때 적은 것만 보여요.</p>${err}
+ ${M.pubAt?`<p class="hint">마지막으로 올린 때: ${new Date(M.pubAt).toLocaleString('ko-KR')}</p>`:''}
+ <div class="mlist">${D.students.map(s=>`<div class="lrow"><span style="flex:1"><b>${esc(s.name)}</b>${s.app?` <small class="hint">${codeFmt(s.app.code)}</small>`:''}</span><button class="${s.app?'ghost':'btn'}" data-act="inv" data-id="${s.id}">${s.app?'링크 보기':'초대'}</button></div>`).join('')||'<p class="hint">학생 리스트에서 학생을 먼저 추가하세요.</p>'}</div></div></div></div>`;
+}
+async function invDlg(id){
+ const s=D.students.find(x=>x.id===id);if(!s)return;
+ if(!s.app){if(!crypto.subtle){toast('https 주소로 연 앱에서만 초대할 수 있어요');return}s.app=await newApp();save();sync()}
+ const n=phs(s.phone);
+ modal(`<h2>${esc(s.name)} 학생앱</h2><p class="hint">학생이 링크를 누르면 바로 열려요. 이 링크를 가진 사람은 ${esc(s.name)} 학생의 자료를 볼 수 있으니 본인에게만 보내 주세요.</p>
+ <textarea readonly rows="7" style="min-height:0">${esc(appMsg(s))}</textarea>
+ <div class="row" style="margin-top:10px">${n.length?`<a class="pri smsgo" href="${esc(smsHref(n,appMsg(s)))}">문자로 보내기</a>`:''}${navigator.share?'<button class="btn" id="iSh">카카오톡 등으로 공유</button>':''}<button class="btn" id="iCp">복사</button><a class="btn smsgo" style="color:inherit" href="${esc(appLink(s))}" target="_blank" rel="noopener">미리보기</a></div>
+ <div class="mbtn"><button class="ghost danger" id="iNew">코드 새로 만들기</button><button class="ghost danger" id="iOff">사용 중지</button><span></span><button class="ghost" data-close>닫기</button></div>`,b=>{
+  const sh=b.querySelector('#iSh');if(sh)sh.onclick=()=>navigator.share({text:appMsg(s)}).catch(()=>{});
+  b.querySelector('#iCp').onclick=()=>copyTxt(appMsg(s),'초대 문구를 복사했어요');
+  b.querySelector('#iNew').onclick=()=>ask(`${s.name} 학생의 코드를 새로 만들까요? 지금 링크는 더 이상 새 자료를 받지 못해요.`,async()=>{delete s.app;await invDlg(id)},'새로 만들기');
+  b.querySelector('#iOff').onclick=()=>ask(`${s.name} 학생의 앱 사용을 중지할까요? 올린 시험지 기록은 여기에 남아요.`,()=>{delete s.app;save();sync()},'중지');
+ });
+}
+/* 사진과 PDF를 읽기 좋은 크기의 JPEG로 바꾼다 */
+async function toPages(files){
+ const out=[],jpg=c=>new Promise((ok,no)=>c.toBlob(async b=>b?ok(new Uint8Array(await b.arrayBuffer())):no(new Error('사진을 읽지 못했어요')),'image/jpeg',.82)),MAX=1900;
+ for(const f of files){
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const doc=await(await pdfLib()).getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:MAX/Math.max(v.width,v.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(await jpg(c))}
+  }else{let im;try{im=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){throw new Error(f.name+' 사진 형식을 읽지 못했어요. JPG로 바꿔 올려 주세요')}
+   const r=Math.min(1,MAX/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();out.push(await jpg(c))}
+ }
+ return out;
+}
+function paperDlg(pre){
+ if(!D.students.length){toast('학생 리스트에서 학생을 먼저 추가하세요');return}
+ if(!M.gh.token){toast('설정 탭에서 GitHub 토큰을 먼저 넣어 주세요');return}
+ pre=pre||{};const gs=[...D.grades].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+ modal(`<h2>채점한 시험지 올리기</h2>
+ <label class="f">시험<select id="pG"><option value="">직접 입력</option>${gs.map(g=>`<option value="${g.id}">${md(pd(g.date))} ${esc(g.name)}</option>`).join('')}</select></label>
+ <label class="f">학생<select id="pS"></select></label>
+ <div class="grid2"><label class="f">시험 이름<input id="pN" value="${esc(pre.title||'')}" placeholder="예: 다항식 단원 테스트"></label><label class="f">날짜<input type="date" id="pD" value="${pre.date||ymd(new Date())}"></label>
+ <label class="f">점수 (선택)<input type="number" step="any" inputmode="decimal" id="pP"></label><label class="f">만점<input type="number" inputmode="decimal" id="pM" value="${pre.max||100}"></label></div>
+ <label class="f">학생에게 한마디 (선택)<input id="pC" placeholder="예: 5번은 풀이영상을 꼭 보세요"></label>
+ <label class="f">시험지 사진 또는 PDF<input type="file" id="pF" accept="image/*,application/pdf,.pdf" multiple></label>
+ <div class="mbtn"><span></span><button class="ghost" data-close>닫기</button><button class="btn" id="pNext">올리고 다음 학생</button><button class="pri" id="pOk">올리기</button></div>`,b=>{
+  const q=x=>b.querySelector(x),G=q('#pG'),S=q('#pS');G.value=pre.gid||'';
+  const g=()=>D.grades.find(x=>x.id===G.value);
+  const score=()=>{const x=g();if(x)q('#pP').value=x.sc[S.value]??''};
+  const list=()=>{const x=g(),ids=x&&Object.keys(x.sc).length?D.students.filter(s=>x.sc[s.id]!=null):D.students,cur=S.value||pre.sid;S.innerHTML=ids.map(s=>`<option value="${s.id}">${esc(s.name)}${s.app?'':' (초대 전)'}</option>`).join('');if(ids.some(s=>s.id===cur))S.value=cur;score()};
+  G.onchange=()=>{const x=g();if(x){q('#pN').value=x.name;q('#pD').value=x.date;q('#pM').value=x.max}list()};S.onchange=score;list();
+  const go=async next=>{const fs=[...q('#pF').files];if(!fs.length){toast('시험지 사진을 골라 주세요');return}
+   const bt=[q('#pOk'),q('#pNext')];bt.forEach(x=>x.disabled=true);toast('시험지 올리는 중…');
+   const sid=S.value,p={id:uid(),sid,date:q('#pD').value||ymd(new Date()),title:q('#pN').value.trim()||'시험지',score:q('#pP').value===''?'':+q('#pP').value,max:+q('#pM').value||100,memo:q('#pC').value.trim(),pages:[]};
+   const ids=[...S.options].map(o=>o.value),nx=ids[ids.indexOf(sid)+1],keep={gid:G.value,title:p.title,date:p.date,max:p.max,sid:nx};
+   try{const put=[];for(const u of await toPages(fs)){const f=hex(rnd(16)),k=u8b64(rnd(32));put.push({path:'p/'+f,b64:await seal(u,k)});p.pages.push({f,k})}
+    await pubCommit(put,()=>false);D.papers.push(p);closeM();save();toast(stuName(sid)+' 시험지를 올렸어요');if(next&&nx)paperDlg(keep);sync()}
+   catch(e){bt.forEach(x=>x.disabled=false);if(e.perm){M.pubErr='perm';persist();closeM();render()}toast('올리지 못했어요: '+(e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message))}};
+  q('#pOk').onclick=()=>go(false);q('#pNext').onclick=()=>go(true)});
+}
+function vidDlg(id){
+ const v=id?D.vids.find(x=>x.id===id):{id:uid(),date:ymd(new Date()),title:'',url:'',note:'',to:'stu',lec:D.lectures[0],sids:[]};if(!v)return;
+ modal(`<h2>${id?'풀이영상 수정':'풀이영상 넣기'}</h2><label class="f">영상 주소<input type="url" id="vU" value="${esc(v.url)}" placeholder="https://youtu.be/..." autocapitalize="off"></label><label class="f">제목<input id="vT" value="${esc(v.title)}" placeholder="예: 정석 p.45 12번 풀이"></label><label class="f">설명 (선택)<input id="vN" value="${esc(v.note)}"></label>
+ <label class="f">받는 학생<select id="vW"><option value="stu">학생 고르기</option><option value="lec">강의 수강생 모두</option><option value="all">전체 학생</option></select></label>
+ <label class="f" id="vLw">강의<select id="vL">${D.lectures.map(l=>`<option ${l===v.lec?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+ <div class="pick" id="vS">${D.students.map(s=>`<label class="pk ${v.sids.includes(s.id)?'on':''}"><input type="checkbox" value="${s.id}" ${v.sids.includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')}</div>
+ <div class="mbtn">${id?'<button class="ghost danger" id="vX">삭제</button>':''}<span></span><button class="ghost" data-close>취소</button><button class="pri" id="vOk">저장</button></div>`,b=>{
+  const q=x=>b.querySelector(x),W=q('#vW');W.value=v.to;const dr=()=>{q('#vLw').hidden=W.value!=='lec';q('#vS').hidden=W.value!=='stu';q('#vS').style.display=W.value==='stu'?'':'none'};W.onchange=dr;dr();
+  q('#vS').onchange=e=>e.target.parentNode.classList.toggle('on',e.target.checked);
+  q('#vOk').onclick=()=>{let u;try{u=new URL(q('#vU').value.trim())}catch(e){}if(!u||!/^https?:$/.test(u.protocol)){toast('https:// 로 시작하는 영상 주소를 넣어 주세요');return}
+   const sids=[...q('#vS').querySelectorAll('input:checked')].map(x=>x.value);if(W.value==='stu'&&!sids.length){toast('받는 학생을 골라 주세요');return}
+   Object.assign(v,{url:u.href,title:q('#vT').value.trim()||'풀이영상',note:q('#vN').value.trim(),to:W.value,lec:q('#vL').value,sids});if(!id)D.vids.push(v);closeM();save();toast('풀이영상을 저장했어요');if(M.gh.token)sync()};
+  const x=q('#vX');if(x)x.onclick=()=>ask(`'${v.title}' 영상을 지울까요?`,()=>{D.vids=D.vids.filter(y=>y!==v);save();if(M.gh.token)sync()},'삭제')});
+}
+
 /* ---------- 설정 ---------- */
 function rSet(){
  const g=M.gh;
@@ -812,7 +963,7 @@ function rSet(){
  <button class="ghost danger" data-act="reset" style="margin-top:10px;padding:0">모두 비우기 (예시 데이터 삭제)</button></div></div></div>`;
 }
 
-const TABS={today:rToday,timetable:rTT,attendance:rAtt,grades:rGrade,fees:rFee,contacts:rCon,students:rStu,exams:rExam,calendar:rCal,setup:rSet};
+const TABS={today:rToday,timetable:rTT,attendance:rAtt,grades:rGrade,fees:rFee,contacts:rCon,students:rStu,share:rShare,exams:rExam,calendar:rCal,setup:rSet};
 function tab(){const t=location.hash.slice(1);return TABS[t]?t:'today'}
 function render(){
  const t=tab(),n=days().length;$('#main').innerHTML=TABS[t]();
@@ -867,18 +1018,18 @@ function ask(msg,ok,label){modal(`<h2>확인</h2><p>${esc(msg)}</p><div class="m
 /* ---------- GitHub 동기화 ---------- */
 function b64enc(s){const u=new TextEncoder().encode(s);let r='';for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)}
 function b64dec(s){const b=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}
-let busy=false;
+let busy=false,again=false;
 const setBusy=v=>{busy=v;$('#syncb').classList.toggle('spin',v)};
 async function sync(force){
  const g=M.gh;
  if(!g.owner||!g.repo||!g.token){toast('설정 탭에서 GitHub 정보를 먼저 넣어 주세요');location.hash='setup';return}
- if(busy)return;setBusy(true);
+ if(busy){again=true;return}setBusy(true);let ok=false;
  const url='https://api.github.com/repos/'+encodeURIComponent(g.owner.trim())+'/'+encodeURIComponent(g.repo.trim())+'/contents/'+(g.path||'data.json').trim().split('/').map(encodeURIComponent).join('/');
  const H={Authorization:'Bearer '+g.token.trim(),Accept:'application/vnd.github+json'};
  const why=async r=>{let m='';try{m=(await r.json()).message}catch(e){}return ({401:'토큰이 올바르지 않아요',403:'토큰 권한이 부족해요',404:'저장소를 찾지 못했어요',409:'다른 기기에서 방금 바꿨어요. 다시 동기화해 주세요',422:'다른 기기에서 방금 바꿨어요. 다시 동기화해 주세요'}[r.status]||'오류 '+r.status)+(m?' ('+m+')':'')};
- const push=async sha=>{
+ const push=async sha=>{const ua=D.updatedAt;
   const r=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'시간표 업데이트 '+new Date().toLocaleString('ko-KR'),content:b64enc(JSON.stringify(D,null,1)),branch:g.branch||'main',...(sha?{sha}:{})})});
-  if(!r.ok)throw new Error(await why(r));const j=await r.json();M.sha=j.content.sha;M.dirty=false;M.last=Date.now();persist();render();toast('GitHub에 올렸어요')};
+  if(!r.ok)throw new Error(await why(r));const j=await r.json();M.sha=j.content.sha;M.dirty=D.updatedAt!==ua;M.last=Date.now();persist();render();toast('GitHub에 올렸어요')};
  const pull=(data,sha)=>{D=migrate(data);M.sha=sha;M.dirty=false;M.last=Date.now();persist();render();toast('GitHub에서 최신 내용을 받아왔어요')};
  try{
   const r=await fetch(url+'?ref='+encodeURIComponent(g.branch||'main')+'&_='+Date.now(),{headers:H,cache:'no-store'});
@@ -890,9 +1041,12 @@ async function sync(force){
   else if(!remote)await push(null);
   else if(sha===M.sha){if(M.dirty)await push(sha);else{M.last=Date.now();persist();render();toast('이미 최신 상태예요')}}
   else if(!M.dirty)pull(remote,sha);
-  else{setBusy(false);modal(`<h2>양쪽 모두 바뀐 내용이 있어요</h2><p>다른 기기에서 GitHub에 새 내용을 올렸고, 이 기기에도 아직 올리지 않은 변경이 있어요. 어느 쪽을 남길까요?</p><p class="hint">GitHub: ${new Date(remote.updatedAt||0).toLocaleString('ko-KR')} 저장<br>이 기기: ${new Date(D.updatedAt).toLocaleString('ko-KR')} 저장</p><div class="mbtn" style="flex-wrap:wrap"><button class="ghost" data-close>취소</button><span></span><button class="btn" id="cPush">이 기기 것으로 덮어쓰기</button><button class="pri" id="cPull">GitHub 것 받기</button></div>`,b=>{b.querySelector('#cPull').onclick=()=>{closeM();sync('pull')};b.querySelector('#cPush').onclick=()=>{closeM();sync('push')}});return}
+  else{setBusy(false);again=false;modal(`<h2>양쪽 모두 바뀐 내용이 있어요</h2><p>다른 기기에서 GitHub에 새 내용을 올렸고, 이 기기에도 아직 올리지 않은 변경이 있어요. 어느 쪽을 남길까요?</p><p class="hint">GitHub: ${new Date(remote.updatedAt||0).toLocaleString('ko-KR')} 저장<br>이 기기: ${new Date(D.updatedAt).toLocaleString('ko-KR')} 저장</p><div class="mbtn" style="flex-wrap:wrap"><button class="ghost" data-close>취소</button><span></span><button class="btn" id="cPush">이 기기 것으로 덮어쓰기</button><button class="pri" id="cPull">GitHub 것 받기</button></div>`,b=>{b.querySelector('#cPull').onclick=()=>{closeM();sync('pull')};b.querySelector('#cPush').onclick=()=>{closeM();sync('push')}});return}
+  ok=true;
  }catch(e){toast(e instanceof TypeError?'연결 실패: 인터넷 연결을 확인해 주세요 (Claude 미리보기 화면에서는 동기화가 막혀 있어요)':'동기화 실패: '+e.message)}
+ if(ok)await publish();
  setBusy(false);
+ if(again){again=false;if(ok)return sync()}
 }
 
 /* ---------- 이벤트 ---------- */
@@ -928,6 +1082,11 @@ document.addEventListener('click',e=>{
   if(nx!=='A')D.makeups=D.makeups.filter(x=>x.from!==k);save()}
  else if(a==='mkup')mkDlg(b.dataset.sid,b.dataset.k);
  else if(a==='sms'){closePop();const k=(b.dataset.k||'').split('|');smsDlg(b.dataset.sids.split(','),k[0]?{kind:b.dataset.cls?'cls':'abs',date:k[0],slot:+k[1],mk:b.dataset.cls?0:D.makeups.some(m=>m.from===b.dataset.k+'|'+b.dataset.sids)}:b.dataset.ti!=null?{ti:+b.dataset.ti}:null)}
+ else if(a==='inv')invDlg(b.dataset.id);
+ else if(a==='padd')paperDlg();
+ else if(a==='pdel')ask('이 시험지를 지울까요? 학생앱에서도 사라져요.',()=>{const p=D.papers.find(x=>x.id===b.dataset.id);if(p){dropPaper(p);save();if(M.gh.token)sync()}},'삭제');
+ else if(a==='vadd')vidDlg(null);
+ else if(a==='ved')vidDlg(b.dataset.id);
  else if(a==='gadd')gDlg(null);
  else if(a==='cadd')cDlg(b.dataset.ch);
  else if(a==='cdel')ask('이 연락 기록을 지울까요?',()=>{D.contacts=D.contacts.filter(x=>x.id!==b.dataset.id);save()},'삭제');
@@ -948,7 +1107,7 @@ document.addEventListener('click',e=>{
  else if(a==='stuopen'){openStu=openStu===b.dataset.id?null:b.dataset.id;render()}
  else if(a==='enroll'){const c=D.tt[b.dataset.k],id=b.dataset.id;if(!c)return;if(c.st.includes(id))c.st=c.st.filter(x=>x!==id);else c.st.push(id);save()}
  else if(a==='stuadd'){const names=$('#newStu').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;names.forEach(n=>D.students.push({id:uid(),name:n}));D.students.sort((x,y)=>x.name.localeCompare(y.name,'ko'));save();toast(names.length+'명 추가했어요')}
- else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);allTT().forEach(T=>Object.values(T).forEach(c=>c.st=c.st.filter(x=>x!==id)));D.makeups=D.makeups.filter(m=>m.sid!==id);save()},'삭제')}
+ else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);allTT().forEach(T=>Object.values(T).forEach(c=>c.st=c.st.filter(x=>x!==id)));D.makeups=D.makeups.filter(m=>m.sid!==id);D.papers.filter(p=>p.sid===id).forEach(dropPaper);D.vids.forEach(v=>v.sids=(v.sids||[]).filter(x=>x!==id));save()},'삭제')}
  else if(a==='lecadd'){const v=$('#newLec').value.trim();if(v&&!D.lectures.includes(v)){D.lectures.push(v);save()}}
  else if(a==='lecup'&&i>0){[D.lectures[i-1],D.lectures[i]]=[D.lectures[i],D.lectures[i-1]];save()}
  else if(a==='lecdn'&&i<D.lectures.length-1){[D.lectures[i+1],D.lectures[i]]=[D.lectures[i],D.lectures[i+1]];save()}
@@ -961,7 +1120,7 @@ document.addEventListener('change',e=>{
  const t=e.target,a=t.dataset.act;if(!a)return;const i=+t.dataset.i,v=t.value.trim();
  if(a==='stuph'){const s=D.students.find(x=>x.id===t.dataset.id);if(s){s[t.dataset.f]=v;save()}}
  else if(a==='stuname'){const s=D.students.find(x=>x.id===t.dataset.id);if(s&&v){s.name=v;save()}}
- else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;allTT().forEach(T=>Object.values(T).forEach(c=>{if(c.lec===old)c.lec=v}));D.grades.forEach(g=>{if(g.lec===old)g.lec=v});for(const o of[D.syl,D.sylPdf])if(o[old]!==undefined&&o[v]===undefined){o[v]=o[old];delete o[old]}save()}
+ else if(a==='lec'){const old=D.lectures[i];if(!v||v===old)return render();D.lectures[i]=v;allTT().forEach(T=>Object.values(T).forEach(c=>{if(c.lec===old)c.lec=v}));D.grades.forEach(g=>{if(g.lec===old)g.lec=v});D.vids.forEach(x=>{if(x.lec===old)x.lec=v});for(const o of[D.syl,D.sylPdf])if(o[old]!==undefined&&o[v]===undefined){o[v]=o[old];delete o[old]}save()}
  else if(a==='sch'){const sc=D.schools.find(x=>x.id===t.dataset.id);if(sc){if(t.dataset.f==='name'&&!v)return render();sc[t.dataset.f]=v;save()}}
  else if(a==='slot'){if(v){D.slots[i]=v;save()}}
  else if(a==='gstu'){gStu=t.value;render()}
