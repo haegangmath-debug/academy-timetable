@@ -40,6 +40,7 @@ nav button{border:0;background:none;min-height:52px;border-radius:12px;font-size
 nav [aria-current]{color:var(--pri)}nav i{position:absolute;top:5px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--red)}
 .pri{border:0;background:var(--pri);color:var(--on);border-radius:14px;min-height:50px;padding:0 18px;font-weight:700;width:100%}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
+.kko{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:12px;background:#FEE500;color:rgba(0,0,0,.85);font-weight:700}
 .txt{border:0;background:none;color:var(--mute);min-height:44px;font-weight:600;padding:0}
 input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:52px;padding:0 14px;font-size:18px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0}
 input::placeholder{color:var(--mute);opacity:.6}
@@ -54,42 +55,39 @@ input::placeholder{color:var(--mute);opacity:.6}
 <div class="wrap" id="app"></div>
 <nav id="nav" hidden><div></div></nav>
 <div id="view" role="dialog" aria-modal="true" aria-label="시험지" hidden></div>
+<script src="config.js"></script><script src="supabase.js"></script>
 <script>
 {
-const RAW='https://raw.githubusercontent.com/haegangmath-debug/academy-timetable/student-data/',SALT='haegang-student-v1',ITER=200000;
+const CF=window.SB_CONFIG||{},sb=CF.url&&CF.key&&window.supabase?supabase.createClient(CF.url,CF.key,{auth:{storageKey:'haksaeng-auth',flowType:'pkce'}}):null;
 const $=s=>document.querySelector(s),KEY='haksaeng-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const DN=['일','월','화','수','목','금','토'],fmt=s=>{const d=pd(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DN[d.getDay()]+')'};
-const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isKakao=/KAKAOTALK/i.test(navigator.userAgent);
 const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;
-/* S: code 개인 코드, f 파일 이름, k 열쇠, data 마지막으로 받은 자료, seen 이미 본 시험지·영상 */
+/* S: uid 로그인한 사용자, code 아직 쓰지 않은 초대 코드, data 마지막으로 받은 자료, seen 이미 본 시험지·영상 */
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let tab='cls',day=ymd(new Date()),busy=false,err='',prompt=null,seen=new Set(S.seen||[]);
-async function derive(code){
- const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
- const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(SALT),iterations:ITER},k,384));
- return {f:[...b.subarray(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),k:btoa(String.fromCharCode(...b.subarray(16)))};
-}
-async function open(buf,key){const u=new Uint8Array(buf),k=await crypto.subtle.importKey('raw',b64(key),'AES-GCM',false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},k,u.subarray(12))}
-async function login(code){
- code=clean(code);if(code.length!==16){err='코드는 16자리예요. 빠진 글자가 없는지 확인해 주세요.';return render()}
- S={code,...await derive(code)};seen=new Set();store();await load();
-}
+let tab='cls',day=ymd(new Date()),busy=false,err='',need='',prompt=null,seen=new Set(S.seen||[]);
+/* need: 화면에 필요한 단계. login = 카카오 로그인 전, code = 초대 코드 필요, '' = 자료 있음 */
+async function kakao(){err='';const{error}=await sb.auth.signInWithOAuth({provider:CF.provider,options:{redirectTo:location.origin+location.pathname}});if(error){err='카카오 로그인을 열지 못했어요. 인터넷 연결을 확인해 주세요.';render()}}
 async function load(){
- if(busy||!S.f)return;busy=true;err='';render();
- try{const r=await fetch(RAW+'s/'+S.f+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});
-  if(r.status===404){delete S.data;err='아직 자료가 없어요. 방금 초대받았다면 5분 뒤에 다시 열어 보세요. 계속 안 되면 선생님께 새 링크를 부탁하세요.'}
-  else if(!r.ok)throw 0;
-  else{S.data=JSON.parse(new TextDecoder().decode(await open(await r.arrayBuffer(),S.k)));S.at=Date.now()}
+ if(busy)return;if(!sb){need='login';err=CF.url?'앱을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'학생앱을 준비하고 있어요. 조금 뒤에 다시 열어 주세요.';return render()}
+ busy=true;render();const old=err;err='';
+ try{const{data:{session},error:ae}=await sb.auth.getSession();
+  if(!session){if(ae)throw ae;need='login';err=old;delete S.data}
+  else{if(S.uid!==session.user.id){S={uid:session.user.id,code:S.code};seen=new Set()}
+   const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
+   if(S.code){const r=await q(sb.rpc('claim_student',{p_code:S.code}));delete S.code;if(r==='bad')err='이미 쓰였거나 맞지 않는 초대 코드예요. 선생님께 새 링크를 부탁하세요.'}
+   const row=(await q(sb.from('students_app').select('data').eq('uid',S.uid).limit(1)))[0];
+   if(row&&row.data){S.data=row.data;S.at=Date.now();need='';err=''}else{need='code';delete S.data}}
   store()}
- catch(e){err=S.data?'인터넷에 연결되지 않아 지난번에 받은 내용을 보여 드려요.':'자료를 받아오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'}
+ catch(e){need='';err=S.data?'인터넷에 연결되지 않아 지난번에 받은 내용을 보여 드려요.':'자료를 받아오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'}
  busy=false;render();
 }
+function enter(code){code=clean(code);if(code.length!==8){err='초대 코드는 8자리예요. 빠진 글자가 없는지 확인해 주세요.';return render()}S.code=code;store();load()}
 const ICO={cls:'<path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/>',hw:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',papers:'<path d="M7 3h8l4 4v14H7zM10 14l2 2 4-5"/>',vids:'<path d="M3 5h18v14H3zM10 9l5 3-5 3z"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const isNew=x=>!seen.has(x.id),NEW='<span class="bd n">새 자료</span> ',desc=(a,b)=>b.date.localeCompare(a.date);
@@ -108,15 +106,17 @@ function vInstall(){
  const h=(t,p,b)=>`<div class="card inst"><h2>${t}</h2><p class="note">${p}</p><div class="row">${b}<button class="txt" data-a="noinst">다음에</button></div></div>`;
  if(isKakao)return h('카카오톡 밖에서 열어 주세요','카카오톡 안에서는 앱을 설치할 수 없어요. 아래 버튼을 누르면 휴대폰 브라우저로 열려요.','<button class="btn" data-a="ext">브라우저로 열기</button>');
  if(prompt)return h('휴대폰에 설치하기','홈 화면에 아이콘이 생겨서 앱처럼 바로 열 수 있어요.','<button class="btn" data-a="inst">설치</button>');
- if(isIOS)return h('홈 화면에 추가하기','먼저 코드를 복사하세요. 그다음 사파리의 공유 버튼에서 \'홈 화면에 추가\'를 누르고, 새로 생긴 앱을 열어 코드를 붙여넣으면 돼요.','<button class="btn" data-a="copy">코드 복사</button>');
+ if(isIOS)return h('홈 화면에 추가하기','사파리의 공유 버튼에서 \'홈 화면에 추가\'를 누르세요. 새로 생긴 앱에서 카카오로 한 번 더 로그인하면 돼요.','');
  return h('휴대폰에 설치하기','브라우저 메뉴(⋮)에서 \'홈 화면에 추가\'나 \'앱 설치\'를 누르면 앱처럼 쓸 수 있어요.','');
 }
 const TABS={cls:['수업',vCls],hw:['과제',vHw],papers:['시험지',vPapers],vids:['풀이영상',vVids]};
 function render(){
  const D=S.data,nav=$('#nav');nav.hidden=!D;
- if(!S.code){$('#app').innerHTML=`<form class="login" id="lf"><img src="icon-192.png" alt=""><h1>해강수학 학생앱<small>선생님께 받은 개인 코드를 넣어 주세요</small></h1><input id="code" aria-label="개인 코드" placeholder="ABCD-EFGH-JKLM-NPQR" autocomplete="off" autocapitalize="characters" spellcheck="false">${err?`<p class="msg" role="alert">${err}</p>`:''}<button class="pri">시작하기</button></form>`;
-  $('#lf').onsubmit=e=>{e.preventDefault();login($('#code').value)};return}
- if(!D){$('#app').innerHTML=`<div class="login"><h1>${busy?'자료를 받아오는 중이에요':'자료가 아직 없어요'}</h1>${err?`<p class="note" style="margin:10px 0 20px;font-size:16px">${err}</p>`:''}${busy?'':'<button class="pri" data-a="load">다시 시도</button><button class="txt" data-a="out" style="width:100%;margin-top:8px">다른 코드 넣기</button>'}</div>`;return}
+ const KB=`<button class="kko" data-a="kakao"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#000" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.4.3.7.6.5l4.3-2.9c.5 0 .9.1 1.4.1 5.5 0 10-3.6 10-8s-4.500-8-10-8z"/></svg>카카오 로그인</button>`,top=(h,s)=>`<img src="icon-192.png" alt=""><h1>${h}<small>${s}</small></h1><div style="height:16px"></div>${err?`<p class="msg" role="alert">${err}</p>`:''}`;
+ if(!busy&&need==='login'&&!D){$('#app').innerHTML=`<div class="login">${top('해강수학 학생앱',S.code?'선생님이 초대했어요. 카카오로 로그인하면 바로 연결돼요':'수업 내용, 과제, 채점한 시험지, 풀이영상을 한곳에서')}${sb?KB:'<button class="pri" data-a="load">다시 시도</button>'}</div>`;return}
+ if(!busy&&need==='code'&&!D){$('#app').innerHTML=`<form class="login" id="lf">${top('초대 코드를 넣어 주세요','선생님이 보낸 문자에 있는 8자리 코드예요')}<input id="code" aria-label="초대 코드" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:0"><button class="pri">연결하기</button><button type="button" class="txt" data-a="out" style="width:100%;margin-top:8px">다른 카카오 계정으로 로그인</button></form>`;
+  $('#lf').onsubmit=e=>{e.preventDefault();enter($('#code').value)};return}
+ if(!D){$('#app').innerHTML=`<div class="login"><h1>${busy?'자료를 받아오는 중이에요':'자료가 아직 없어요'}</h1>${err?`<p class="note" style="margin:10px 0 20px;font-size:16px">${err}</p>`:''}${busy?'':'<button class="pri" data-a="load">다시 시도</button><button class="txt" data-a="out" style="width:100%;margin-top:8px">로그아웃</button>'}</div>`;return}
  $('#app').innerHTML=`<header><h1><small>${esc(D.acad)}</small>${tab==='cls'?esc(D.name)+' 학생':TABS[tab][0]}</h1><button class="ib ${busy?'spin':''}" data-a="load" aria-label="새로 받기">${svg('<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>')}</button></header>${err?`<p class="note" style="margin:0 0 12px">${err}</p>`:''}${tab==='cls'?vInstall():''}${TABS[tab][1](D)}<p class="note" style="text-align:center;margin-top:20px">${S.at?new Date(S.at).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+'에 받음 · ':''}<button class="txt" data-a="out" style="font-size:14px">로그아웃</button></p>`;
  const stored=new Set(S.seen||[]);
  nav.firstElementChild.innerHTML=Object.entries(TABS).map(([k,[n]])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${svg(ICO[k])}${n}${k!==tab&&(D[k]||[]).some(x=>x.id&&!stored.has(x.id))?'<i></i>':''}</button>`).join('');
@@ -126,13 +126,13 @@ let urls=[];
 async function showPaper(id){
  const p=S.data.papers.find(x=>x.id===id);if(!p)return;const V=$('#view');V.className='';V.scrollTo(0,0);V.hidden=false;document.body.style.overflow='hidden';history.pushState({v:1},'');
  V.innerHTML=`<div class="top"><b>${esc(p.title)}</b><button class="ib" data-a="big" aria-label="크게 보기">${svg('<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6"/>')}</button><button class="ib" data-a="close" aria-label="닫기">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>${p.memo?`<p>선생님: ${esc(p.memo)}</p>`:''}<p id="vs">시험지를 받아오는 중이에요…</p>`;
- try{for(const[i,g]of p.pages.entries()){const r=await fetch(RAW+'p/'+g.f);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await open(await r.arrayBuffer(),g.k)],{type:'image/jpeg'}));if(V.hidden||!$('#vs')){URL.revokeObjectURL(u);return}urls.push(u);const im=new Image();im.src=u;im.alt=p.title+' '+(i+1)+'쪽';$('#vs').before(im)}$('#vs').remove()}
+ try{for(const[i,f]of p.pages.entries()){const{data:bl,error}=await sb.storage.from('papers').download(f);if(error)throw error;const u=URL.createObjectURL(bl);if(V.hidden||!$('#vs')){URL.revokeObjectURL(u);return}urls.push(u);const im=new Image();im.src=u;im.alt=p.title+' '+(i+1)+'쪽';$('#vs').before(im)}$('#vs').remove()}
  catch(e){const m=$('#vs');if(m)m.textContent='시험지를 받아오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'}
 }
 function closeView(){$('#view').hidden=true;$('#view').innerHTML='';document.body.style.overflow='';urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
 addEventListener('popstate',closeView);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#view').hidden)history.back()});
-const link=()=>location.origin+location.pathname+'#k='+S.code;
+const link=()=>location.origin+location.pathname+(S.code?'#k='+S.code:'');
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
  if(b.dataset.tab){tab=b.dataset.tab;seen=new Set(S.seen||[]);render();scrollTo(0,0)}
@@ -144,13 +144,16 @@ document.addEventListener('click',async e=>{
  else if(a==='noinst'){S.noInst=1;store();render()}
  else if(a==='inst'){const p=prompt;prompt=null;p.prompt();await p.userChoice;render()}
  else if(a==='ext')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(link());
- else if(a==='copy'){const c=S.code.match(/.{4}/g).join('-');try{await navigator.clipboard.writeText(c);b.textContent='복사했어요'}catch(e){b.textContent=c}}
- else if(a==='out'){if(b.dataset.sure){S={};seen=new Set();err='';tab='cls';store();if(window.caches)caches.delete('haksaeng-papers');render()}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 이 기기에서 지워져요';b.style.color='var(--red)'}}
+ else if(a==='kakao')kakao();
+ else if(a==='out'){if(b.dataset.sure){if(sb)await sb.auth.signOut({scope:'local'}).catch(()=>{});S={};seen=new Set();err='';tab='cls';need='login';store();render()}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 이 기기에서 지워져요';b.style.color='var(--red)'}}
 });
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;render()});
 addEventListener('appinstalled',()=>{prompt=null;S.noInst=1;store();render()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.f&&Date.now()-(S.at||0)>3e5){day=ymd(new Date());load()}});
-async function start(){const m=location.hash.match(/k=([A-Za-z0-9-]+)/);if(m){history.replaceState(null,'',location.pathname);if(clean(m[1])!==S.code)return login(m[1])}render();load()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.data&&Date.now()-(S.at||0)>3e5){day=ymd(new Date());load()}});
+async function start(){const m=location.hash.match(/k=([A-Za-z0-9-]+)/),bad=new URLSearchParams(location.search).get('error_description');
+ if(m){const c=clean(m[1]);if(c.length===8)S.code=c;store()}
+ if(bad)err='카카오 로그인이 끝나지 않았어요. 다시 시도해 주세요.';
+ await load();if(m||location.search)history.replaceState(null,'',location.pathname)}
 addEventListener('hashchange',()=>{if(/k=/.test(location.hash))start()});
 start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

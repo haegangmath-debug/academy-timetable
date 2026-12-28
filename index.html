@@ -249,6 +249,7 @@ textarea{resize:vertical}
 #printArea table{width:100%;border-collapse:collapse;table-layout:fixed}#printArea th,#printArea td{border:1px solid #888;padding:3px 4px;vertical-align:top;text-align:left}#printArea thead th{background:#eee;text-align:center}
 #printArea .pt{width:68px;background:#f5f5f5}#printArea .pt small{display:block;font-weight:400;font-size:9px}#printArea .out{background:#f0f0f0;color:#aaa}#printArea .pn{margin-top:2px}#printArea .pa{text-decoration:line-through;color:#b00}#printArea .pm{color:#5b2fc9;font-weight:700;margin-top:2px}#printArea .ph2{color:#555;font-size:9.5px}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.kko{border:0;border-radius:12px;background:#FEE500;color:rgba(0,0,0,.85);font-weight:700;min-height:46px;padding:0 24px;margin-top:10px}
 </style></head><body>
 <div class="wrap">
 <header class="hd"><div class="logo" id="logo">학</div><div class="grow"><h1 id="ttl">학원 시간표</h1><p id="sub"></p></div>
@@ -800,25 +801,28 @@ function optsHTML(id){
 }
 
 /* ---------- 학생앱 ----------
-   학생마다 개인 코드가 있고, 학생별 자료는 그 코드에서 만든 열쇠로 암호화해 공개 저장소의 student-data 브랜치에 올린다.
-   s/<파일이름> = 학생별 자료, p/<파일이름> = 시험지 한 장 (장마다 열쇠가 따로 있고, 열쇠는 학생별 자료 안에 들어 있음) */
-const PUB={repo:'academy-timetable',branch:'student-data',salt:'haegang-student-v1',iter:200000};
+   학생별 자료는 Supabase 서버(students_app 표, papers 보관함)에 올리고, 권한 규칙(server/setup.sql)이 학생마다 자기 것만 보여 준다.
+   선생님과 학생 모두 카카오로 로그인한다. 서버 주소는 student/config.js 에 있다. */
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
-const u8b64=u=>{let r='';for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)};
-const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const newCode=()=>[...rnd(8)].map(x=>CODE_ABC[x&31]).join('');
 const codeFmt=c=>c.match(/.{4}/g).join('-');
-async function newApp(){
- const code=[...rnd(16)].map(x=>CODE_ABC[x&31]).join('');
- const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
- const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(PUB.salt),iterations:PUB.iter},k,384));
- return {code,f:hex(b.subarray(0,16)),k:u8b64(b.subarray(16))};
+const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new TypeError('load'));document.head.appendChild(s)});
+/* A: 서버 상태. st = off(서버 준비 전) | out(로그인 전) | no(선생님 등록 전) | on, rows = 학생별 연결 상태 */
+let A={st:'',rows:{}},sbP=null;
+function sbc(){return sbP=sbP||(async()=>{
+ await loadJS('student/config.js');const c=window.SB_CONFIG||{};if(!c.url||!c.key)return null;
+ await loadJS('student/supabase.js');return supabase.createClient(c.url,c.key,{auth:{storageKey:'hakwon-teacher',flowType:'pkce'}})})().catch(e=>{sbP=null;throw e})}
+const must=async q=>{const{data,error}=await q;if(error)throw /fetch|network/i.test(error.message||'')?new TypeError(error.message):new Error(error.message);return data};
+async function appState(){
+ const sb=await sbc();if(!sb)return A.st='off';
+ const{data:{session}}=await sb.auth.getSession();if(!session)return A.st='out';
+ if(!await must(sb.rpc('is_teacher')))return A.st='no';
+ A.rows={};(await must(sb.from('students_app').select('sid,code,uid'))).forEach(x=>A.rows[x.sid]=x);
+ return A.st='on';
 }
-async function seal(bytes,key){
- const iv=rnd(12),k=await crypto.subtle.importKey('raw',b64u8(key),'AES-GCM',false,['encrypt']);
- const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return u8b64(o);
-}
+async function appRefresh(){try{await appState();A.err=''}catch(e){A.err=e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message}if(tab()==='share')render()}
 const lecSt=l=>new Set(allTT().flatMap(T=>Object.values(T)).filter(c=>c.lec===l).flatMap(c=>c.st));
 const vidFor=(v,sid)=>v.to==='all'||(v.to==='lec'?lecSt(v.lec).has(sid):(v.sids||[]).includes(sid));
 function appData(s){
@@ -832,69 +836,58 @@ function appData(s){
   papers:D.papers.filter(p=>p.sid===s.id).map(({id,date,title,score,max,memo,pages})=>({id,date,title,score,max,memo,pages})),
   vids:D.vids.filter(v=>vidFor(v,s.id)).map(({id,date,title,url,note})=>({id,date,title,url,note}))};
 }
-/* 파일 여러 개를 커밋 하나로 올린다. 지난 기록을 남기지 않으려고 부모 없는 커밋으로 브랜치를 갈아 끼운다. */
-async function pubCommit(put,drop){
- const g=M.gh,base='https://api.github.com/repos/'+encodeURIComponent(g.owner.trim())+'/'+PUB.repo+'/git/';
- const call=async(m,p,body)=>{const r=await fetch(base+p,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+g.token.trim(),Accept:'application/vnd.github+json'},...(body?{body:JSON.stringify(body)}:{})});
-  if(r.ok)return r.json();
-  if(m==='GET'&&r.status===404)return null;
-  const e=new Error(r.status===401?'토큰이 올바르지 않아요':r.status===403||r.status===404?'토큰에 '+PUB.repo+' 저장소 쓰기 권한이 없어요':'오류 '+r.status);e.perm=r.status===403||r.status===404;throw e};
- const head=()=>call('GET','ref/heads/'+PUB.branch+'?_='+Date.now());
- const blobs=[];for(const f of put){const b=await call('POST','blobs',{content:f.b64,encoding:'base64'});blobs.push({path:f.path,mode:'100644',type:'blob',sha:b.sha})}
- for(let t=0;t<3;t++){
-  const ref=await head();let keep=[];
-  if(ref){const c=await call('GET','commits/'+ref.object.sha),tr=c&&await call('GET','trees/'+c.tree.sha+'?recursive=1');if(!tr||tr.truncated)throw new Error('학생앱 자료 목록을 읽지 못했어요');
-   const names=new Set(blobs.map(b=>b.path));keep=tr.tree.filter(x=>x.type==='blob'&&!names.has(x.path)&&!drop(x.path)).map(({path,mode,type,sha})=>({path,mode,type,sha}))}
-  const all=[...keep,...blobs];if(!all.length)all.push({path:'README.md',mode:'100644',type:'blob',content:'student-data\n'});
-  const tree=await call('POST','trees',{tree:all}),cm=await call('POST','commits',{message:'학생앱 자료',tree:tree.sha,parents:[]});
-  const now=await head();if((now&&now.object.sha)!==(ref&&ref.object.sha))continue;
-  if(ref)await call('PATCH','refs/heads/'+PUB.branch,{sha:cm.sha,force:true});else await call('POST','refs',{ref:'refs/heads/'+PUB.branch,sha:cm.sha});
-  return;
- }
- throw new Error('다른 기기에서 올리는 중이에요. 잠시 뒤 다시 동기화해 주세요');
-}
 async function publish(){
- const st=D.students.filter(s=>s.app);if(!st.length&&!M.pubH)return;
+ const st=D.students.filter(s=>s.app);if(!st.length&&!D.sDel.length)return;
  try{
-  const data=st.map(s=>[s,JSON.stringify(appData(s))]);
-  const h=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([data.map(([s,t])=>[s.app.f,t]),D.sDel])))));
-  if(h===M.pubH)return;
-  const put=[];for(const[s,t]of data)put.push({path:'s/'+s.app.f,b64:await seal(new TextEncoder().encode(t),s.app.k)});
-  const live=new Set(put.map(p=>p.path)),del=new Set(D.sDel);
-  await pubCommit(put,p=>p.startsWith('s/')?!live.has(p):del.has(p));
+  const rows=st.map(s=>({sid:s.id,data:appData(s)}));
+  const h=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([rows,D.sDel])))));
+  if(h===M.pubH&&!M.pubErr)return;
+  const s0=await appState();if(s0!=='on')throw new Error(s0==='off'?'학생앱 서버가 아직 준비되지 않았어요':'학생앱 탭에서 카카오로 로그인해 주세요');
+  const sb=await sbc(),live=new Set(st.map(s=>s.id));
+  if(rows.length)await must(sb.from('students_app').upsert(rows.map(x=>({...x,updated_at:new Date().toISOString()}))));
+  const gone=D.sDel.filter(x=>x.startsWith('s/')).map(x=>x.slice(2)).filter(x=>!live.has(x)),pics=D.sDel.filter(x=>x.startsWith('p/')).map(x=>x.slice(2));
+  if(gone.length)await must(sb.from('students_app').delete().in('sid',gone));
+  if(pics.length)await must(sb.storage.from('papers').remove(pics));
   M.pubH=h;M.pubAt=Date.now();M.pubErr='';persist();if(tab()==='share')render();toast('학생앱에도 올렸어요');
- }catch(e){M.pubErr=e.perm?'perm':e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message;persist();if(tab()==='share')render();toast('학생앱에는 올리지 못했어요: '+(e.perm?'토큰 권한이 필요해요 (학생앱 탭)':M.pubErr))}
+ }catch(e){M.pubErr=e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message;persist();if(tab()==='share')render();toast('학생앱에는 올리지 못했어요: '+M.pubErr)}
 }
-const appBase=()=>location.hostname.endsWith('.github.io')?new URL('student/',location.origin+location.pathname).href:'https://'+M.gh.owner.trim().toLowerCase()+'.github.io/'+PUB.repo+'/student/';
-const appLink=s=>appBase()+'#k='+s.app.code;
-const appMsg=s=>`[${acad()}] ${s.name} 학생앱이에요. 수업 내용, 과제, 채점한 시험지, 풀이영상을 볼 수 있어요.\n${appLink(s)}\n개인 코드: ${codeFmt(s.app.code)}\n(본인만 쓰는 코드예요. 다른 사람에게 보내지 마세요)`;
-function dropPaper(p){D.sDel.push(...p.pages.map(x=>'p/'+x.f));D.papers=D.papers.filter(x=>x!==p)}
+const appBase=()=>location.hostname.endsWith('.github.io')?new URL('student/',location.origin+location.pathname).href:'https://'+M.gh.owner.trim().toLowerCase()+'.github.io/academy-timetable/student/';
+const appLink=code=>appBase()+(code?'#k='+code:'');
+const appMsg=(s,code)=>`[${acad()}] ${s.name} 학생앱이에요. 링크를 열고 카카오로 로그인하면 수업 내용, 과제, 채점한 시험지, 풀이영상을 볼 수 있어요.\n${appLink(code)}`+(code?`\n초대 코드: ${codeFmt(code)}\n(처음 로그인할 때 한 번만 쓰여요)`:'');
+function dropPaper(p){D.sDel.push(...p.pages.map(f=>'p/'+f));D.papers=D.papers.filter(x=>x!==p)}
 const vidWho=v=>v.to==='all'?'전체 학생':v.to==='lec'?v.lec:(v.sids||[]).map(stuName).join(', ');
 function rShare(){
  const on=D.students.filter(s=>s.app),byD=(a,b)=>b.date.localeCompare(a.date);
- const err=M.pubErr==='perm'?`<div class="pend"><b>토큰 권한을 한 번만 넓혀 주세요</b><p class="hint" style="margin:4px 0 0">학생앱 자료를 올리려면 지금 쓰는 GitHub 토큰에 <b>${PUB.repo}</b> 저장소도 넣어야 해요. <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 설정</a>에서 토큰을 누르고 Edit → Repository access에 ${PUB.repo} 추가 → Contents가 Read and write인지 확인 → Update를 누른 뒤 다시 동기화하세요.</p></div>`:M.pubErr?`<div class="pend"><b>학생앱에 올리지 못했어요</b><p class="hint" style="margin:4px 0 0">${esc(M.pubErr)}</p></div>`:'';
+ const gate={'':['학생앱 서버를 확인하는 중이에요',''],off:['학생앱 서버가 아직 준비되지 않았어요','서버 주소를 넣으면 여기에서 카카오로 로그인할 수 있어요.'],out:['카카오로 로그인해 주세요','학생앱에 자료를 올리려면 이 기기에서 한 번 로그인해야 해요.<br><button class="kko" data-act="klogin">카카오 로그인</button>'],no:['선생님 등록 코드를 넣어 주세요','서버를 만들 때 받은 코드를 한 번만 넣으면 돼요.<div class="lrow" style="margin-top:8px"><input id="tCode" aria-label="선생님 등록 코드" autocapitalize="characters" autocomplete="off"><button class="pri" data-act="tclaim">등록</button></div><button class="ghost" data-act="klogout" style="padding:0">다른 카카오 계정으로 로그인</button>']}[A.st];
+ const err=A.err||M.pubErr?`<div class="pend"><b>학생앱에 연결하지 못했어요</b><p class="hint" style="margin:4px 0 0">${esc(A.err||M.pubErr)}</p></div>`:'';
+ if(gate)return `<div class="card panel" style="max-width:560px"><h2>${gate[0]}</h2><p class="hint" style="margin:6px 0 0">${gate[1]}</p>${A.err?err:''}</div>`;
+ const stat=s=>{const x=A.rows[s.id];return !s.app?'':x&&x.uid?'<span class="kbd">연결됨</span>':'<small class="hint">초대함, 로그인 전</small>'};
  return `<div class="cols"><div>
  <div class="card panel"><div class="row" style="justify-content:space-between"><h2>채점한 시험지</h2><button class="pri" data-act="padd">+ 시험지 올리기</button></div><p class="hint">사진이나 PDF를 올리면 그 학생 앱에만 보여요.</p>
  <div class="mlist">${[...D.papers].sort(byD).slice(0,40).map(p=>`<div class="lrow"><span style="flex:1"><b>${esc(stuName(p.sid))}</b> ${esc(p.title)}<br><small class="hint">${fmtD(p.date)} · ${p.pages.length}장${p.score!==''?` · ${p.score}/${p.max}점`:''}</small></span><button class="ghost danger" data-act="pdel" data-id="${p.id}">삭제</button></div>`).join('')||'<p class="hint">아직 올린 시험지가 없어요.</p>'}</div></div>
  <div class="card panel"><div class="row" style="justify-content:space-between"><h2>풀이영상</h2><button class="pri" data-act="vadd">+ 영상 링크</button></div><p class="hint">유튜브 같은 영상 주소를 넣으면 고른 학생 앱에 떠요.</p>
  <div class="mlist">${[...D.vids].sort(byD).slice(0,40).map(v=>`<div class="lrow"><span style="flex:1"><b>${esc(v.title)}</b><br><small class="hint">${fmtD(v.date)} · ${esc(vidWho(v))}</small></span><button class="ghost" data-act="ved" data-id="${v.id}">수정</button></div>`).join('')||'<p class="hint">아직 넣은 영상이 없어요.</p>'}</div></div>
  </div><div><div class="card panel"><div class="row" style="justify-content:space-between"><h2>학생 초대</h2><b class="dnum">${on.length}<small style="font-size:14px">/${D.students.length}명</small></b></div>
- <p class="hint">'초대'를 누르면 학생 전용 링크와 코드가 만들어져요. 시간표 칸에 적은 수업 내용과 과제는 '동기화'할 때 학생앱에 올라가고, 학생에게는 5분 안에 보여요. 성적 탭·수강료·연락 기록은 올라가지 않고, 점수는 시험지를 올릴 때 적은 것만 보여요.</p>${err}
+ <p class="hint">'초대'를 누르면 학생 전용 링크가 만들어져요. 학생이 링크를 열고 카카오로 로그인하면 연결돼요. 시간표 칸에 적은 수업 내용과 과제는 '동기화'할 때 학생앱에 올라가요. 성적 탭·수강료·연락 기록은 올라가지 않고, 점수는 시험지를 올릴 때 적은 것만 보여요.</p>${err}
  ${M.pubAt?`<p class="hint">마지막으로 올린 때: ${new Date(M.pubAt).toLocaleString('ko-KR')}</p>`:''}
- <div class="mlist">${D.students.map(s=>`<div class="lrow"><span style="flex:1"><b>${esc(s.name)}</b>${s.app?` <small class="hint">${codeFmt(s.app.code)}</small>`:''}</span><button class="${s.app?'ghost':'btn'}" data-act="inv" data-id="${s.id}">${s.app?'링크 보기':'초대'}</button></div>`).join('')||'<p class="hint">학생 리스트에서 학생을 먼저 추가하세요.</p>'}</div></div></div></div>`;
+ <div class="mlist">${D.students.map(s=>`<div class="lrow"><span style="flex:1"><b>${esc(s.name)}</b> ${stat(s)}</span><button class="${s.app?'ghost':'btn'}" data-act="inv" data-id="${s.id}">${s.app?'관리':'초대'}</button></div>`).join('')||'<p class="hint">학생 리스트에서 학생을 먼저 추가하세요.</p>'}</div><button class="ghost" data-act="klogout" style="padding:0">이 기기에서 카카오 로그아웃</button></div></div></div>`;
 }
-async function invDlg(id){
- const s=D.students.find(x=>x.id===id);if(!s)return;
- if(!s.app){if(!crypto.subtle){toast('https 주소로 연 앱에서만 초대할 수 있어요');return}s.app=await newApp();save();sync()}
- const n=phs(s.phone);
- modal(`<h2>${esc(s.name)} 학생앱</h2><p class="hint">학생이 링크를 누르면 바로 열려요. 이 링크를 가진 사람은 ${esc(s.name)} 학생의 자료를 볼 수 있으니 본인에게만 보내 주세요.</p>
- <textarea readonly rows="7" style="min-height:0">${esc(appMsg(s))}</textarea>
- <div class="row" style="margin-top:10px">${n.length?`<a class="pri smsgo" href="${esc(smsHref(n,appMsg(s)))}">문자로 보내기</a>`:''}${navigator.share?'<button class="btn" id="iSh">카카오톡 등으로 공유</button>':''}<button class="btn" id="iCp">복사</button><a class="btn smsgo" style="color:inherit" href="${esc(appLink(s))}" target="_blank" rel="noopener">미리보기</a></div>
- <div class="mbtn"><button class="ghost danger" id="iNew">코드 새로 만들기</button><button class="ghost danger" id="iOff">사용 중지</button><span></span><button class="ghost" data-close>닫기</button></div>`,b=>{
-  const sh=b.querySelector('#iSh');if(sh)sh.onclick=()=>navigator.share({text:appMsg(s)}).catch(()=>{});
-  b.querySelector('#iCp').onclick=()=>copyTxt(appMsg(s),'초대 문구를 복사했어요');
-  b.querySelector('#iNew').onclick=()=>ask(`${s.name} 학생의 코드를 새로 만들까요? 지금 링크는 더 이상 새 자료를 받지 못해요.`,async()=>{delete s.app;await invDlg(id)},'새로 만들기');
-  b.querySelector('#iOff').onclick=()=>ask(`${s.name} 학생의 앱 사용을 중지할까요? 올린 시험지 기록은 여기에 남아요.`,()=>{delete s.app;save();sync()},'중지');
+async function invDlg(id,renew){
+ const s=D.students.find(x=>x.id===id);if(!s)return;let x=A.rows[id];
+ try{if(!s.app||!x||(!x.uid&&!x.code)||renew){const row={sid:id,code:newCode(),data:appData(s),...(renew?{uid:null}:{})};
+   const sb=await sbc();await must(sb.from('students_app').upsert(row));x=A.rows[id]={sid:id,code:row.code,uid:null};
+   s.app=1;D.sDel=D.sDel.filter(k=>k!=='s/'+id);save();sync()}
+  else{await appRefresh();x=A.rows[id]||x}}
+ catch(e){toast('초대하지 못했어요: '+(e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message));return}
+ const n=phs(s.phone),ms=appMsg(s,x.uid?'':x.code);
+ modal(`<h2>${esc(s.name)} 학생앱</h2><p class="hint">${x.uid?'카카오로 연결되어 있어요. 휴대폰을 바꿔도 같은 카카오로 로그인하면 돼요.':'이 링크로 처음 로그인하는 사람이 '+esc(s.name)+' 학생으로 연결돼요. 본인에게만 보내 주세요.'}</p>
+ <textarea readonly rows="6" style="min-height:0">${esc(ms)}</textarea>
+ <div class="row" style="margin-top:10px">${n.length?`<a class="pri smsgo" href="${esc(smsHref(n,ms))}">문자로 보내기</a>`:''}${navigator.share?'<button class="btn" id="iSh">카카오톡 등으로 공유</button>':''}<button class="btn" id="iCp">복사</button></div>
+ <div class="mbtn"><button class="ghost danger" id="iNew">다시 초대</button><button class="ghost danger" id="iOff">사용 중지</button><span></span><button class="ghost" data-close>닫기</button></div>`,b=>{
+  const sh=b.querySelector('#iSh');if(sh)sh.onclick=()=>navigator.share({text:ms}).catch(()=>{});
+  b.querySelector('#iCp').onclick=()=>copyTxt(ms,'초대 문구를 복사했어요');
+  b.querySelector('#iNew').onclick=()=>ask(`${s.name} 학생을 다시 초대할까요? 지금 연결된 카카오 계정은 끊기고 새 링크가 만들어져요.`,()=>invDlg(id,true),'다시 초대');
+  b.querySelector('#iOff').onclick=()=>ask(`${s.name} 학생의 앱 사용을 중지할까요? 시험지 기록은 여기에 남아요.`,()=>{delete s.app;D.sDel.push('s/'+id);save();sync()},'중지');
  });
 }
 /* 사진과 PDF를 읽기 좋은 크기의 JPEG로 바꾼다 */
@@ -910,7 +903,6 @@ async function toPages(files){
 }
 function paperDlg(pre){
  if(!D.students.length){toast('학생 리스트에서 학생을 먼저 추가하세요');return}
- if(!M.gh.token){toast('설정 탭에서 GitHub 토큰을 먼저 넣어 주세요');return}
  pre=pre||{};const gs=[...D.grades].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
  modal(`<h2>채점한 시험지 올리기</h2>
  <label class="f">시험<select id="pG"><option value="">직접 입력</option>${gs.map(g=>`<option value="${g.id}">${md(pd(g.date))} ${esc(g.name)}</option>`).join('')}</select></label>
@@ -929,9 +921,9 @@ function paperDlg(pre){
    const bt=[q('#pOk'),q('#pNext')];bt.forEach(x=>x.disabled=true);toast('시험지 올리는 중…');
    const sid=S.value,p={id:uid(),sid,date:q('#pD').value||ymd(new Date()),title:q('#pN').value.trim()||'시험지',score:q('#pP').value===''?'':+q('#pP').value,max:+q('#pM').value||100,memo:q('#pC').value.trim(),pages:[]};
    const ids=[...S.options].map(o=>o.value),nx=ids[ids.indexOf(sid)+1],keep={gid:G.value,title:p.title,date:p.date,max:p.max,sid:nx};
-   try{const put=[];for(const u of await toPages(fs)){const f=hex(rnd(16)),k=u8b64(rnd(32));put.push({path:'p/'+f,b64:await seal(u,k)});p.pages.push({f,k})}
-    await pubCommit(put,()=>false);D.papers.push(p);closeM();save();toast(stuName(sid)+' 시험지를 올렸어요');if(next&&nx)paperDlg(keep);sync()}
-   catch(e){bt.forEach(x=>x.disabled=false);if(e.perm){M.pubErr='perm';persist();closeM();render()}toast('올리지 못했어요: '+(e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message))}};
+   try{const sb=await sbc();for(const u of await toPages(fs)){const f=sid+'/'+hex(rnd(12))+'.jpg';await must(sb.storage.from('papers').upload(f,new Blob([u],{type:'image/jpeg'}),{contentType:'image/jpeg'}));p.pages.push(f)}
+    D.papers.push(p);closeM();save();toast(stuName(sid)+' 시험지를 올렸어요');if(next&&nx)paperDlg(keep);sync()}
+   catch(e){bt.forEach(x=>x.disabled=false);toast('올리지 못했어요: '+(e instanceof TypeError?'인터넷 연결을 확인해 주세요':e.message))}};
   q('#pOk').onclick=()=>go(false);q('#pNext').onclick=()=>go(true)});
 }
 function vidDlg(id){
@@ -1083,6 +1075,9 @@ document.addEventListener('click',e=>{
  else if(a==='mkup')mkDlg(b.dataset.sid,b.dataset.k);
  else if(a==='sms'){closePop();const k=(b.dataset.k||'').split('|');smsDlg(b.dataset.sids.split(','),k[0]?{kind:b.dataset.cls?'cls':'abs',date:k[0],slot:+k[1],mk:b.dataset.cls?0:D.makeups.some(m=>m.from===b.dataset.k+'|'+b.dataset.sids)}:b.dataset.ti!=null?{ti:+b.dataset.ti}:null)}
  else if(a==='inv')invDlg(b.dataset.id);
+ else if(a==='klogin')sbc().then(sb=>sb.auth.signInWithOAuth({provider:SB_CONFIG.provider,options:{redirectTo:location.origin+location.pathname}})).then(r=>{if(r.error)toast('로그인하지 못했어요: '+r.error.message)},()=>toast('인터넷 연결을 확인해 주세요'));
+ else if(a==='klogout')sbc().then(sb=>sb.auth.signOut({scope:'local'})).then(appRefresh,()=>{});
+ else if(a==='tclaim')sbc().then(sb=>must(sb.rpc('claim_teacher',{p_code:$('#tCode').value.replace(/[^A-Za-z0-9]/g,'')}))).then(ok=>{if(ok){toast('선생님으로 등록했어요');return appRefresh()}toast('등록 코드가 맞지 않아요')},e=>toast('등록하지 못했어요: '+e.message));
  else if(a==='padd')paperDlg();
  else if(a==='pdel')ask('이 시험지를 지울까요? 학생앱에서도 사라져요.',()=>{const p=D.papers.find(x=>x.id===b.dataset.id);if(p){dropPaper(p);save();if(M.gh.token)sync()}},'삭제');
  else if(a==='vadd')vidDlg(null);
@@ -1107,7 +1102,7 @@ document.addEventListener('click',e=>{
  else if(a==='stuopen'){openStu=openStu===b.dataset.id?null:b.dataset.id;render()}
  else if(a==='enroll'){const c=D.tt[b.dataset.k],id=b.dataset.id;if(!c)return;if(c.st.includes(id))c.st=c.st.filter(x=>x!==id);else c.st.push(id);save()}
  else if(a==='stuadd'){const names=$('#newStu').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;names.forEach(n=>D.students.push({id:uid(),name:n}));D.students.sort((x,y)=>x.name.localeCompare(y.name,'ko'));save();toast(names.length+'명 추가했어요')}
- else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);allTT().forEach(T=>Object.values(T).forEach(c=>c.st=c.st.filter(x=>x!==id)));D.makeups=D.makeups.filter(m=>m.sid!==id);D.papers.filter(p=>p.sid===id).forEach(dropPaper);D.vids.forEach(v=>v.sids=(v.sids||[]).filter(x=>x!==id));save()},'삭제')}
+ else if(a==='studel'){const id=b.dataset.id;ask(stuName(id)+' 학생을 지울까요? 모든 수업과 보강에서도 빠져요.',()=>{D.students=D.students.filter(s=>s.id!==id);allTT().forEach(T=>Object.values(T).forEach(c=>c.st=c.st.filter(x=>x!==id)));D.makeups=D.makeups.filter(m=>m.sid!==id);D.papers.filter(p=>p.sid===id).forEach(dropPaper);D.sDel.push('s/'+id);D.vids.forEach(v=>v.sids=(v.sids||[]).filter(x=>x!==id));save()},'삭제')}
  else if(a==='lecadd'){const v=$('#newLec').value.trim();if(v&&!D.lectures.includes(v)){D.lectures.push(v);save()}}
  else if(a==='lecup'&&i>0){[D.lectures[i-1],D.lectures[i]]=[D.lectures[i],D.lectures[i-1]];save()}
  else if(a==='lecdn'&&i<D.lectures.length-1){[D.lectures[i+1],D.lectures[i]]=[D.lectures[i],D.lectures[i+1]];save()}
@@ -1133,8 +1128,11 @@ document.addEventListener('change',e=>{
  else if(a==='gh'){M.gh[t.dataset.f]=v;if(t.dataset.f!=='token')M.sha=null;persist()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePop()}});
-window.addEventListener('hashchange',()=>{closePop();if(tab()!=='fees')feeOk=false;render()});
+window.addEventListener('hashchange',()=>{closePop();if(tab()!=='fees')feeOk=false;render();if(tab()==='share')appRefresh()});
 window.addEventListener('resize',()=>{if(!pop.contains(document.activeElement))closePop()});
+/* 카카오 로그인에서 돌아온 경우 학생앱 탭으로 이어 준다 */
+if(/[?&](code|error)=/.test(location.search)){const bad=new URLSearchParams(location.search).get('error_description');location.hash='share';sbc().then(sb=>sb&&sb.auth.getSession()).then(()=>{history.replaceState(null,'',location.pathname+'#share');if(bad)toast('카카오 로그인 실패: '+bad);appRefresh()},()=>{})}
+else if(tab()==='share')appRefresh();
 render();
 if(location.protocol==='https:')loadSch(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
